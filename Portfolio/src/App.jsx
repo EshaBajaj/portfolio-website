@@ -7,7 +7,7 @@ import WriterHome from "./pages/Writer/Home";
 import BlogPost from "./pages/Writer/BlogPost";
 import AdminLayout from "./pages/Admin/AdminLayout";
 import AdminLogin from "./pages/Admin/AdminLogin";
-import { PortfolioDataProvider } from "./context/PortfolioDataContext";
+import { PortfolioDataProvider } from "./context/PortfolioDataProvider";
 
 import TargetCursor from "./components/Cursor/TargetCursor";
 

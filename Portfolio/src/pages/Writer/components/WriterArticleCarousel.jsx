@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import BirdCard from "./BirdCard";
+import { resolveMediaUrl } from "../../../lib/portfolioApi";
 
 const CARD_COLORS = ["lavender", "lime", "sky"];
 
@@ -64,7 +65,7 @@ export default function WriterArticleCarousel({ articles = [] }) {
             text={shortText(post.excerpt || post.content)}
             color={postColors[i]}
             date={post.date}
-            imageUrl={post.coverImage || post.image_url}
+            imageUrl={resolveMediaUrl(post.coverImage || post.image_url)}
           />
         ))}
       </div>

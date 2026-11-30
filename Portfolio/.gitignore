@@ -1,6 +1,10 @@
 node_modules
 dist
 dist-ssr
+server/data/*.sqlite
+server/data/*.sqlite-shm
+server/data/*.sqlite-wal
+server/data/media/
 
 # Env files with secrets — never commit
 .env

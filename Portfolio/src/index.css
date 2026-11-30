@@ -32,6 +32,31 @@ body {
   min-height: 100vh;
 }
 
+.data-sync-alert {
+  position: fixed;
+  z-index: 10000;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: min(36rem, calc(100vw - 2rem));
+  padding: 0.85rem 1rem;
+  border: 1px solid #b91c1c;
+  border-radius: 0.5rem;
+  color: #7f1d1d;
+  background: #fef2f2;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  font-size: 0.9rem;
+}
+
+.data-sync-alert button {
+  flex: 0 0 auto;
+  padding: 0.45rem 0.75rem;
+  color: #fff;
+  background: #991b1b;
+}
+
 h1 {
   font-size: 3.2em;
   line-height: 1.1;

@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { getAdminSession, logoutAdmin } from "../../lib/portfolioApi";
+import { usePortfolioData } from "../../context/PortfolioDataContext";
 import ProjectsTab from "./tabs/ProjectsTab";
 import ArticlesTab from "./tabs/ArticlesTab";
 import ExplorationsTab from "./tabs/ExplorationsTab";
@@ -8,19 +10,49 @@ import "./Admin.css";
 
 export default function AdminLayout() {
   const [activeTab, setActiveTab] = useState("projects");
+  const [authenticated, setAuthenticated] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
   const navigate = useNavigate();
+  const { dataReady, needsInitialization, initializeSharedData } = usePortfolioData();
 
   useEffect(() => {
-    const isAuthed = sessionStorage.getItem("esha_admin_authed");
-    if (isAuthed !== "true") {
-      navigate("/admin/login");
-    }
-  }, [navigate]);
+    if (!dataReady) return undefined;
+    let current = true;
 
-  const handleLogout = () => {
-    sessionStorage.removeItem("esha_admin_authed");
-    navigate("/admin/login");
+    async function checkSession() {
+      try {
+        const session = await getAdminSession();
+        if (!current) return;
+        if (!session.authenticated) {
+          navigate("/admin/login", { replace: true });
+          return;
+        }
+        if (needsInitialization) await initializeSharedData();
+        if (current) setAuthenticated(true);
+      } catch {
+        if (current) navigate("/admin/login", { replace: true });
+      }
+    }
+
+    checkSession();
+    return () => {
+      current = false;
+    };
+  }, [dataReady, initializeSharedData, navigate, needsInitialization]);
+
+  const handleLogout = async () => {
+    try {
+      await logoutAdmin();
+      setLogoutError("");
+      navigate("/admin/login", { replace: true });
+    } catch (error) {
+      setLogoutError(error.message);
+    }
   };
+
+  if (!dataReady || !authenticated) {
+    return <div className="admin-login-page">Checking admin session…</div>;
+  }
 
   return (
     <div className="admin-layout">
@@ -62,6 +94,8 @@ export default function AdminLayout() {
           </button>
         </div>
       </header>
+
+      {logoutError && <p className="admin-error-text" role="alert">{logoutError}</p>}
 
       <div className="admin-body">
         {/* Sidebar Nav */}

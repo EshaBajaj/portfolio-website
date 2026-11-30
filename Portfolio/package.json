@@ -3,15 +3,19 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "dev": "vite",
+    "dev:api": "node server/index.js",
+    "migrate:supabase": "node scripts/migrate-supabase.js",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
-    "@supabase/supabase-js": "^2.38.0",
     "gsap": "^3.12.5",
     "motion": "^12.38.0",
     "react": "^19.2.0",

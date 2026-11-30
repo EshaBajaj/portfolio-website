@@ -11,6 +11,10 @@ export default defineConfig({
     port: PORT,
     strictPort: true,
     open: "/",
+    proxy: {
+      "/api": "http://localhost:5181",
+      "/media": "http://localhost:5181",
+    },
     hmr: {
       port: PORT,
     },

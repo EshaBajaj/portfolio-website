@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { usePortfolioData } from "../../../context/PortfolioDataContext";
+import { resolveMediaUrl } from "../../../lib/portfolioApi";
 
 export default function ArticlesTab() {
   const { articles, addArticle, updateArticle, deleteArticle } = usePortfolioData();
@@ -47,7 +48,7 @@ export default function ArticlesTab() {
     setIsCreating(false);
   };
 
-  // Handle local image file upload converting to data URL (or Supabase public link)
+  // Store uploaded images as data URLs so the API can persist them with the article.
   const handleImageFileChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -117,7 +118,7 @@ export default function ArticlesTab() {
                 <td style={{ width: "70px" }}>
                   {art.coverImage ? (
                     <img
-                      src={art.coverImage}
+                      src={resolveMediaUrl(art.coverImage)}
                       alt={art.title}
                       style={{ width: "56px", height: "40px", objectFit: "cover", borderRadius: "4px" }}
                     />
@@ -233,7 +234,7 @@ export default function ArticlesTab() {
                     type="text"
                     value={formData.coverImage}
                     onChange={(e) => setFormData({ ...formData, coverImage: e.target.value })}
-                    placeholder="Or paste image URL (e.g. Supabase storage URL)"
+                    placeholder="Or paste an image URL"
                   />
                 </div>
               </div>

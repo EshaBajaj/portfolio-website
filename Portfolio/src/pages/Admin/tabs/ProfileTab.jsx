@@ -49,7 +49,6 @@ export default function ProfileTab() {
           onClick={() => {
             if (confirm("Reset all portfolio data to factory defaults?")) {
               resetAllData();
-              window.location.reload();
             }
           }}
         >

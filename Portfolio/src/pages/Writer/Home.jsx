@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { supabase } from "../../supabase";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
 import BirdCard from "./components/BirdCard";
 import WriterArticleCarousel from "./components/WriterArticleCarousel";
@@ -9,21 +8,6 @@ import writerImg from "../../assets/images/writer.JPG";
 import peepalFarmsImg from "../../assets/images/peepalFarms.png";
 import sheriyansImg from "../../assets/images/sheriyans.png";
 import "./Writer.css";
-
-const CARD_COLORS = ["lavender", "lime", "sky"];
-
-/** Assign card colors so neighbors (and same grid column) never match. */
-function assignAlternatingColors(count) {
-  const colors = [];
-  for (let i = 0; i < count; i++) {
-    const avoid = new Set();
-    if (i > 0) avoid.add(colors[i - 1]);
-    if (i >= 3) avoid.add(colors[i - 3]);
-    const pick = CARD_COLORS.find((c) => !avoid.has(c)) ?? CARD_COLORS[i % CARD_COLORS.length];
-    colors.push(pick);
-  }
-  return colors;
-}
 
 const PROMISE_CARDS = [
   { color: "lavender", title: "YOUR VISION?", text: "I research, ideate, and create content that resonates with your audience and aligns with your brand's values." },
@@ -37,71 +21,16 @@ const JOURNEY = [
   { year: "2026", script: "building this space", text: "Building this personal project ,giving creative Freedom to the Writer in me ", side: "right", image: birdImg, imageAlt: "" },
 ];
 
-function shortText(text, max = 110) {
-  if (!text) return "";
-  const oneLine = text.replace(/\s+/g, " ").trim();
-  return oneLine.length > max ? oneLine.slice(0, max) + "…" : oneLine;
-}
-
-function formatDate(dateString) {
-  if (!dateString) return "";
-  const parsed = new Date(dateString);
-  if (isNaN(parsed)) return dateString;
-  return parsed.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-  });
-}
-
 export default function Home() {
-  const { articles: contextArticles } = usePortfolioData();
-  const [dbPosts, setDbPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { articles, dataReady } = usePortfolioData();
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
 
-  useEffect(() => {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-
-    supabase
-      .from("blogs")
-      .select("id, title, content, image_url, created_at")
-      .order("created_at", { ascending: false })
-      .then(({ data }) => {
-        if (data && data.length > 0) {
-          const mapped = data.map((d) => ({
-            id: d.id,
-            title: d.title,
-            content: d.content,
-            coverImage: d.image_url,
-            date: formatDate(d.created_at),
-            type: "Technical Essay",
-          }));
-          setDbPosts(mapped);
-        }
-        setLoading(false);
-      })
-      .catch(() => {
-        setLoading(false);
-      });
-  }, []);
-
-  // Merge DB posts with CMS Context Articles
-  const allArticles = dbPosts.length > 0 ? [...dbPosts, ...contextArticles] : contextArticles;
+  const allArticles = articles;
 
   const filteredArticles = activeCategory === "All"
     ? allArticles
     : allArticles.filter((a) => a.type === activeCategory);
-
-  const postColors = useMemo(
-    () => assignAlternatingColors(filteredArticles.length),
-    [filteredArticles.length]
-  );
 
   return (
     <div className="writer-page">
@@ -205,7 +134,7 @@ export default function Home() {
           </button>
         </div>
 
-        {loading ? (
+        {!dataReady ? (
           <p className="section-copy centered-status">Loading publications...</p>
         ) : (
           <WriterArticleCarousel articles={filteredArticles} />

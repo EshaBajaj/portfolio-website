@@ -1,20 +1,25 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { loginAdmin } from "../../lib/portfolioApi";
 import "./Admin.css";
 
 export default function AdminLogin() {
   const [passcode, setPasscode] = useState("");
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    // Default passkey: admin123
-    if (passcode.trim() === "admin123" || passcode.trim() === "admin") {
-      sessionStorage.setItem("esha_admin_authed", "true");
+    setSubmitting(true);
+    setError("");
+    try {
+      await loginAdmin(passcode);
       navigate("/admin");
-    } else {
-      setError(true);
+    } catch (loginError) {
+      setError(loginError.message);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -35,21 +40,21 @@ export default function AdminLogin() {
               value={passcode}
               onChange={(e) => {
                 setPasscode(e.target.value);
-                setError(false);
+                setError("");
               }}
-              placeholder="Enter admin passkey (default: admin123)"
+              placeholder="Enter admin passkey"
               required
             />
           </div>
 
           {error && (
             <p className="admin-error-text">
-              Invalid passkey. Please check and try again.
+              {error}
             </p>
           )}
 
-          <button type="submit" className="admin-btn admin-btn--primary">
-            Sign In to Dashboard
+          <button type="submit" className="admin-btn admin-btn--primary" disabled={submitting}>
+            {submitting ? "Signing in…" : "Sign In to Dashboard"}
           </button>
         </form>
 
