@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
 import BirdCard from "./components/BirdCard";
-import WriterArticleCarousel from "./components/WriterArticleCarousel";
+import BlogTileGrid from "./components/BlogTileGrid";
 import birdImg from "./assets/flying-bird.png";
 import writerImg from "../../assets/images/writer.JPG";
 import peepalFarmsImg from "../../assets/images/peepalFarms.png";
@@ -26,7 +26,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
 
-  const allArticles = articles;
+  const allArticles = articles.filter((a) => a.isPublished !== false);
 
   const filteredArticles = activeCategory === "All"
     ? allArticles
@@ -137,7 +137,7 @@ export default function Home() {
         {!dataReady ? (
           <p className="section-copy centered-status">Loading publications...</p>
         ) : (
-          <WriterArticleCarousel articles={filteredArticles} />
+          <BlogTileGrid articles={filteredArticles} />
         )}
       </section>
 

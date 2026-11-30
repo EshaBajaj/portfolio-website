@@ -1,75 +1,61 @@
+import { useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
 import { resolveMediaUrl } from "../../lib/portfolioApi";
-import "./Writer.css";
+import MarkdownArticle from "../../components/Reader/MarkdownArticle";
+import FloatingToc from "../../components/Reader/FloatingToc";
+import PostExtras from "../../components/Reader/PostExtras";
+import { extractHeadings } from "../../components/Reader/headings";
+import { colorForPost, TILE_COLORS } from "./blogColors";
+import "./BlogPaper.css";
 
 export default function BlogPost() {
   const { postId } = useParams();
   const { articles, dataReady } = usePortfolioData();
-  const post = articles.find((article) => String(article.id) === postId);
-  const loading = !dataReady;
 
-  const paragraphs = post?.content
-    ? post.content.split("\n\n").map((p) => p.trim()).filter(Boolean)
-    : [];
+  const found = articles.find((a) => a.slug === postId || String(a.id) === postId);
+  const post = found && found.isPublished !== false ? found : null;
+
+  const headings = useMemo(() => extractHeadings(post?.content), [post?.content]);
+  const tile = post ? colorForPost(post.id) : TILE_COLORS[7];
 
   return (
-    <div className="writer-page">
-      <header className="writer-nav">
-        <Link to="/writer" className="writer-nav__logo">
-          Writer
+    <div className="blog-paper-page" style={{ "--tile-bg": tile.bg, "--tile-ink": tile.ink }}>
+      <header className="blog-paper-nav">
+        <Link to="/writer#blogs" className="blog-paper-nav__back">
+          ← Back to writer
         </Link>
       </header>
 
-      <section className="writer-section writer-blogs">
-        <div className="section-header centered">
-          <Link to="/writer" className="back-link">
-            ← Back to writer
-          </Link>
+      {!post && !dataReady && <p className="blog-paper-status">Loading post…</p>}
+      {!post && dataReady && <p className="blog-paper-status">Blog post not found.</p>}
 
-          {loading && <p className="section-copy centered-status">Loading post…</p>}
+      {post && (
+        <>
+          {post.showToc !== false && <FloatingToc headings={headings} />}
 
-          {!loading && !post && (
-            <p className="section-copy centered-status">Blog post not found.</p>
-          )}
-
-          {!loading && post && (
-            <>
-              <span className="section-label">Blog post</span>
-              <h1 className="section-title blog-detail-title">{post.title}</h1>
-              <div className="signature">esha Bajaj</div>
-
-              {(post.image_url || post.coverImage) && (
-                <div className="blog-detail-image">
-                  <img
-                    src={resolveMediaUrl(post.image_url || post.coverImage)}
-                    alt={post.title}
-                    loading="lazy"
-                  />
-                </div>
-              )}
-
-              <p className="section-copy">
-                Published {post.created_at && !Number.isNaN(new Date(post.created_at).getTime())
-                  ? new Date(post.created_at).toLocaleDateString()
-                  : post.created_at || post.date || "Recently"}
+          <article className="blog-paper">
+            <header className="blog-paper__head">
+              <p className="blog-paper__eyebrow">
+                {[post.type, post.date, post.readTime].filter(Boolean).join(" · ")}
               </p>
+              <h1 className="blog-paper__title">{post.title}</h1>
+              {post.subtitle && <p className="blog-paper__subtitle">{post.subtitle}</p>}
+              <p className="blog-paper__signature">— Esha Bajaj</p>
+            </header>
 
-              <div className="blog-detail-content">
-                {paragraphs.length === 0 ? (
-                  <p className="section-copy">No content available.</p>
-                ) : (
-                  paragraphs.map((text, i) => (
-                    <p key={i} className="happy-monkey-regular">
-                      {text}
-                    </p>
-                  ))
-                )}
-              </div>
-            </>
-          )}
-        </div>
-      </section>
+            {post.coverImage && (
+              <figure className="blog-paper__cover">
+                <img src={resolveMediaUrl(post.coverImage)} alt="" />
+              </figure>
+            )}
+
+            <MarkdownArticle content={post.content} className="blog-paper__body" />
+
+            <PostExtras gallery={post.gallery} links={post.links} className="blog-paper__extras" />
+          </article>
+        </>
+      )}
     </div>
   );
 }

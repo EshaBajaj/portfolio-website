@@ -14,6 +14,11 @@ import {
   savePortfolioData,
   uploadPortfolioImage,
 } from "../lib/portfolioApi";
+import {
+  normalizeArticle,
+  normalizeExploration,
+  normalizePortfolioData,
+} from "../lib/portfolioMappers";
 import { PortfolioDataContext } from "./PortfolioDataContext";
 
 const STORAGE_KEYS = {
@@ -25,13 +30,13 @@ const STORAGE_KEYS = {
 };
 
 function loadLocalData() {
-  return {
+  return normalizePortfolioData({
     projects: loadFromStorage(STORAGE_KEYS.projects, DEFAULT_PROJECTS),
     articles: loadFromStorage(STORAGE_KEYS.articles, DEFAULT_ARTICLES),
     profile: loadFromStorage(STORAGE_KEYS.profile, DEFAULT_PROFILE),
     education: loadFromStorage(STORAGE_KEYS.education, DEFAULT_EDUCATION),
     explorations: loadFromStorage(STORAGE_KEYS.explorations, DEFAULT_EXPLORATIONS),
-  };
+  });
 }
 
 const mediaMigrations = new Map();
@@ -98,8 +103,9 @@ export function PortfolioDataProvider({ children }) {
       const result = await getPortfolioData();
       setNeedsInitialization(!result.initialized);
       if (result.initialized) {
-        dataRef.current = result.data;
-        setData(result.data);
+        const shared = normalizePortfolioData(result.data);
+        dataRef.current = shared;
+        setData(shared);
         dirtyRef.current = false;
       }
       setSaveError("");
@@ -211,13 +217,13 @@ export function PortfolioDataProvider({ children }) {
 
   const addArticle = (article) => commitData((current) => ({
     ...current,
-    articles: [{ ...article, id: `art_${Date.now()}` }, ...current.articles],
+    articles: [normalizeArticle({ ...article, id: `art_${Date.now()}` }), ...current.articles],
   }));
 
   const updateArticle = (id, fields) => commitData((current) => ({
     ...current,
     articles: current.articles.map((article) =>
-      article.id === id ? { ...article, ...fields } : article
+      article.id === id ? normalizeArticle({ ...article, ...fields, id }) : article
     ),
   }));
 
@@ -228,13 +234,13 @@ export function PortfolioDataProvider({ children }) {
 
   const addExploration = (item) => commitData((current) => ({
     ...current,
-    explorations: [{ ...item, id: `exp_${Date.now()}` }, ...current.explorations],
+    explorations: [normalizeExploration({ ...item, id: `exp_${Date.now()}` }), ...current.explorations],
   }));
 
   const updateExploration = (id, fields) => commitData((current) => ({
     ...current,
     explorations: current.explorations.map((item) =>
-      item.id === id ? { ...item, ...fields } : item
+      item.id === id ? normalizeExploration({ ...item, ...fields, id }) : item
     ),
   }));
 
@@ -258,7 +264,7 @@ export function PortfolioDataProvider({ children }) {
     education: current.education.filter((item) => item.id !== id),
   }));
 
-  const resetAllData = () => commitData(() => ({
+  const resetAllData = () => commitData(() => normalizePortfolioData({
     projects: DEFAULT_PROJECTS,
     articles: DEFAULT_ARTICLES,
     profile: DEFAULT_PROFILE,

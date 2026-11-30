@@ -1,0 +1,281 @@
+/* Blog reading page: a ruled paper sheet on the post's poster colour. */
+.blog-paper-page {
+  --paper: #fffdf6;
+  --paper-ink: #22211d;
+  --paper-rule: rgba(80, 120, 170, 0.16);
+  --paper-margin: rgba(220, 70, 70, 0.35);
+  --line: 2rem;
+  min-height: 100vh;
+  padding: 0 16px 96px;
+  background: var(--tile-bg);
+  color: var(--paper-ink);
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+
+.blog-paper-nav {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 0;
+}
+
+.blog-paper-nav__back {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+}
+
+.blog-paper-status {
+  max-width: 820px;
+  margin: 2rem auto;
+  padding: 1rem 1.25rem;
+  background: var(--paper);
+  border-radius: 3px;
+}
+
+.blog-paper-status--error {
+  color: #a3221b;
+}
+
+.blog-paper {
+  position: relative;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 3.5rem 3.5rem 3rem 5.5rem;
+  border-radius: 3px;
+  background-color: var(--paper);
+  /* Ruled lines + red margin rule; text sits on the same rhythm. */
+  background-image:
+    linear-gradient(90deg, transparent 4rem, var(--paper-margin) 4rem, var(--paper-margin) calc(4rem + 1px), transparent calc(4rem + 1px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--line) - 1px), var(--paper-rule) calc(var(--line) - 1px), var(--paper-rule) var(--line));
+  background-position: 0 0, 0 1.4rem;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 24px 50px -18px rgba(0, 0, 0, 0.35);
+}
+
+/* A strip of tape holding the sheet down. */
+.blog-paper::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 120px;
+  height: 28px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.blog-paper__eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.blog-paper__title {
+  margin: 0.4rem 0 0;
+  font-family: "Shadows Into Light", cursive;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.blog-paper__subtitle {
+  margin: 0.6rem 0 0;
+  font-family: "Happy Monkey", system-ui, sans-serif;
+  font-size: 1.08rem;
+  line-height: var(--line);
+  opacity: 0.8;
+}
+
+.blog-paper__signature {
+  margin: 0.4rem 0 0;
+  font-family: "Shadows Into Light", cursive;
+  font-size: 1.25rem;
+  color: #b3362c;
+}
+
+.blog-paper__cover {
+  margin: 2rem 0 0;
+}
+
+.blog-paper__cover img {
+  display: block;
+  width: 100%;
+  max-height: 440px;
+  object-fit: cover;
+  border-radius: 2px;
+  transform: rotate(-0.6deg);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.blog-paper__body {
+  margin-top: 2rem;
+  font-family: "Happy Monkey", system-ui, sans-serif;
+  font-size: 1.06rem;
+  line-height: var(--line);
+}
+
+.blog-paper__body p,
+.blog-paper__body ul,
+.blog-paper__body ol,
+.blog-paper__body blockquote {
+  margin: 0 0 var(--line);
+}
+
+.blog-paper__body h2,
+.blog-paper__body h3 {
+  scroll-margin-top: 90px;
+  margin: calc(var(--line) * 1.5) 0 calc(var(--line) * 0.5);
+  font-family: "Shadows Into Light", cursive;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.blog-paper__body h2 {
+  font-size: 2rem;
+}
+
+.blog-paper__body h3 {
+  font-size: 1.5rem;
+}
+
+/* Highlighter swipe under section headings, in the post's colour. */
+.blog-paper__body h2::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 6px;
+  margin-top: 2px;
+  border-radius: 3px;
+  background: var(--tile-bg);
+}
+
+.blog-paper__body a,
+.blog-paper__body a:hover,
+.post-extras a,
+.post-extras a:hover {
+  color: inherit;
+  text-decoration-color: var(--tile-bg);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
+}
+
+.blog-paper__body strong {
+  background: linear-gradient(transparent 60%, color-mix(in srgb, var(--tile-bg) 55%, transparent) 60%);
+}
+
+.blog-paper__body blockquote {
+  padding-left: 1rem;
+  border-left: 3px solid var(--tile-bg);
+  font-style: italic;
+}
+
+.blog-paper__body img {
+  max-width: 100%;
+  border-radius: 2px;
+}
+
+.blog-paper__body code {
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.06);
+  font-size: 0.9em;
+}
+
+.blog-paper__body pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: 3px;
+  background: #22211d;
+  color: #f6f2e8;
+  line-height: 1.5;
+}
+
+.blog-paper__body pre code {
+  background: none;
+  padding: 0;
+}
+
+.blog-paper__body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--line);
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 0.92rem;
+}
+
+.blog-paper__body th,
+.blog-paper__body td {
+  padding: 6px 10px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  text-align: left;
+}
+
+/* Gallery + links shared component, paper flavour. */
+.post-extras__gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin-top: 2rem;
+}
+
+.post-extras__gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.post-extras__links {
+  margin-top: 2rem;
+}
+
+.post-extras__heading {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.post-extras__links ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-extras__links a {
+  display: inline-block;
+  padding: 4px 0;
+  color: inherit;
+  font-weight: 600;
+}
+
+/* Leave room on the left for the TOC rail between 768px and the sheet edge. */
+@media (min-width: 768px) and (max-width: 1000px) {
+  .blog-paper-page {
+    padding-left: 76px;
+  }
+}
+
+@media (max-width: 767px) {
+  .blog-paper {
+    padding: 2.5rem 1.25rem 2.5rem 2.25rem;
+    background-image:
+      linear-gradient(90deg, transparent 1.25rem, var(--paper-margin) 1.25rem, var(--paper-margin) calc(1.25rem + 1px), transparent calc(1.25rem + 1px)),
+      repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--line) - 1px), var(--paper-rule) calc(var(--line) - 1px), var(--paper-rule) var(--line));
+  }
+
+  .blog-paper__body {
+    font-size: 1rem;
+  }
+}

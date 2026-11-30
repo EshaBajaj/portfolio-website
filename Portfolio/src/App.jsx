@@ -3,23 +3,26 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import RoleSelect from "./pages/RoleSelect/RoleSelect";
 import RecruiterHome from "./pages/Recruiter/Home";
 import ExplorerHome from "./pages/Explorer/Home";
+import ExplorationPost from "./pages/Explorer/ExplorationPost";
 import WriterHome from "./pages/Writer/Home";
 import BlogPost from "./pages/Writer/BlogPost";
 import AdminLayout from "./pages/Admin/AdminLayout";
 import AdminLogin from "./pages/Admin/AdminLogin";
 import { PortfolioDataProvider } from "./context/PortfolioDataProvider";
 
+import PortraitLoader from "./components/Loader/PortraitLoader";
 import TargetCursor from "./components/Cursor/TargetCursor";
 
 function AppContent() {
   const location = useLocation();
   const path = location.pathname;
   const useDefaultCursor =
-    path === "/recruiter" || path === "/explorer" || path === "/writer" ||
+    path === "/recruiter" || path.startsWith("/explorer") || path === "/writer" ||
     path.startsWith("/writer/") || path.startsWith("/admin");
 
   return (
     <>
+      <PortraitLoader />
       {!useDefaultCursor && (
         <TargetCursor
           spinDuration={2}
@@ -32,6 +35,7 @@ function AppContent() {
         <Route path="/" element={<RoleSelect />} />
         <Route path="/recruiter" element={<RecruiterHome />} />
         <Route path="/explorer" element={<ExplorerHome />} />
+        <Route path="/explorer/:slug" element={<ExplorationPost />} />
         <Route path="/writer" element={<WriterHome />} />
         <Route path="/writer/:postId" element={<BlogPost />} />
         <Route path="/admin" element={<AdminLayout />} />

@@ -1,87 +1,84 @@
 import { useState } from "react";
 import { usePortfolioData } from "../../../context/PortfolioDataContext";
 import { resolveMediaUrl } from "../../../lib/portfolioApi";
+import { makeSlug } from "../../../lib/portfolioMappers";
+import {
+  GalleryField,
+  ImageField,
+  LinksField,
+  MarkdownField,
+  PublishFields,
+} from "../components/PostFields";
+
+const EMPTY = {
+  title: "",
+  subtitle: "",
+  type: "Blogs",
+  date: "",
+  readTime: "",
+  coverImage: "",
+  excerpt: "",
+  content: "",
+  slug: "",
+  gallery: [],
+  links: [],
+  showToc: true,
+  isPublished: true,
+};
 
 export default function ArticlesTab() {
   const { articles, addArticle, updateArticle, deleteArticle } = usePortfolioData();
   const [editingArticle, setEditingArticle] = useState(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [formData, setFormData] = useState(EMPTY);
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
-  const [formData, setFormData] = useState({
-    title: "",
-    subtitle: "",
-    type: "Blogs",
-    date: "",
-    readTime: "",
-    coverImage: "",
-    excerpt: "",
-    content: "",
-  });
+  const set = (key) => (value) => setFormData((prev) => ({ ...prev, [key]: value }));
+  const close = () => {
+    setIsCreating(false);
+    setEditingArticle(null);
+    setSaveError("");
+  };
 
   const openCreateModal = () => {
     setFormData({
-      title: "",
-      subtitle: "",
-      type: "Blogs",
+      ...EMPTY,
       date: new Date().toLocaleDateString("en-US", { month: "short", year: "numeric" }),
       readTime: "5 min read",
-      coverImage: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80",
-      excerpt: "",
-      content: "",
     });
+    setSlugTouched(false);
     setIsCreating(true);
     setEditingArticle(null);
   };
 
   const openEditModal = (art) => {
-    setFormData({
-      title: art.title || "",
-      subtitle: art.subtitle || "",
-      type: art.type || "Blogs",
-      date: art.date || "",
-      readTime: art.readTime || "",
-      coverImage: art.coverImage || "",
-      excerpt: art.excerpt || "",
-      content: art.content || "",
-    });
+    setFormData({ ...EMPTY, ...art, links: art.links ?? [], gallery: art.gallery ?? [] });
+    setSlugTouched(true);
     setEditingArticle(art);
     setIsCreating(false);
   };
 
-  // Store uploaded images as data URLs so the API can persist them with the article.
-  const handleImageFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setFormData((prev) => ({ ...prev, coverImage: reader.result }));
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  const otherSlugs = articles.filter((a) => a.id !== editingArticle?.id).map((a) => a.slug);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const payload = {
-      title: formData.title,
-      subtitle: formData.subtitle,
-      type: formData.type,
-      categoryLabel: formData.type,
-      date: formData.date,
-      readTime: formData.readTime,
-      coverImage: formData.coverImage,
-      excerpt: formData.excerpt,
-      content: formData.content,
+      ...formData,
+      slug: formData.slug || makeSlug(formData.title, otherSlugs),
+      links: formData.links.filter((l) => l.url),
     };
-
-    if (isCreating) {
-      addArticle(payload);
-    } else if (editingArticle) {
-      updateArticle(editingArticle.id, payload);
+    setSaving(true);
+    const saved = isCreating
+      ? await addArticle(payload)
+      : await updateArticle(editingArticle.id, payload);
+    setSaving(false);
+    if (!saved) {
+      setSaveError("Saved on this device, but the portfolio API didn't accept it. Use Retry in the alert at the top of the page.");
+      return;
     }
-
-    setIsCreating(false);
-    setEditingArticle(null);
+    close();
   };
 
   return (
@@ -91,16 +88,11 @@ export default function ArticlesTab() {
           <h3>Writings & Commercial Work</h3>
           <p>Manage technical essays, blogs, and commercial client case studies.</p>
         </div>
-        <button
-          type="button"
-          className="admin-btn admin-btn--primary"
-          onClick={openCreateModal}
-        >
+        <button type="button" className="admin-btn admin-btn--primary" onClick={openCreateModal}>
           + Add New Article / Client Work
         </button>
       </div>
 
-      {/* Table List */}
       <div className="admin-table-wrapper">
         <table className="admin-table">
           <thead>
@@ -132,31 +124,22 @@ export default function ArticlesTab() {
                   <span className="admin-subtext">{art.excerpt?.slice(0, 65)}...</span>
                 </td>
                 <td>
-                  <span
-                    className={`admin-badge ${
-                      art.type === "Commercials" ? "admin-badge--commercial" : ""
-                    }`}
-                  >
+                  <span className={`admin-badge ${art.type === "Commercials" ? "admin-badge--commercial" : ""}`}>
                     {art.type === "Commercials" ? "Commercials" : "Blogs"}
-                  </span>
+                  </span>{" "}
+                  {art.isPublished === false && <span className="admin-badge admin-badge--draft">Draft</span>}
                 </td>
                 <td>{art.date}</td>
                 <td>
                   <div className="admin-action-btns">
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn--small"
-                      onClick={() => openEditModal(art)}
-                    >
+                    <button type="button" className="admin-btn admin-btn--small" onClick={() => openEditModal(art)}>
                       Edit
                     </button>
                     <button
                       type="button"
                       className="admin-btn admin-btn--small admin-btn--danger"
                       onClick={() => {
-                        if (confirm(`Delete article "${art.title}"?`)) {
-                          deleteArticle(art.id);
-                        }
+                        if (confirm(`Delete article "${art.title}"?`)) deleteArticle(art.id);
                       }}
                     >
                       Delete
@@ -169,128 +152,107 @@ export default function ArticlesTab() {
         </table>
       </div>
 
-      {/* Form Modal */}
       {(isCreating || editingArticle) && (
         <div className="admin-modal-overlay">
           <div className="admin-modal">
             <div className="admin-modal-header">
               <h4>{isCreating ? "Add New Content" : "Edit Article / Case Study"}</h4>
-              <button
-                type="button"
-                className="admin-modal-close"
-                onClick={() => {
-                  setIsCreating(false);
-                  setEditingArticle(null);
-                }}
-              >
+              <button type="button" className="admin-modal-close" onClick={close}>
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="admin-form">
+              <div className="admin-form-group">
+                <label>Title *</label>
+                <input
+                  type="text"
+                  value={formData.title}
+                  onChange={(e) => {
+                    const title = e.target.value;
+                    setFormData((prev) => ({
+                      ...prev,
+                      title,
+                      slug: slugTouched ? prev.slug : makeSlug(title, otherSlugs),
+                    }));
+                  }}
+                  required
+                />
+              </div>
+
+              <PublishFields
+                basePath="/writer"
+                slug={formData.slug}
+                onSlug={(v) => {
+                  setSlugTouched(true);
+                  set("slug")(v);
+                }}
+                showToc={formData.showToc}
+                onShowToc={set("showToc")}
+                isPublished={formData.isPublished}
+                onPublished={set("isPublished")}
+              />
+
               <div className="admin-form-grid">
                 <div className="admin-form-group">
                   <label>Category *</label>
-                  <select
-                    value={formData.type}
-                    onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                    required
-                  >
+                  <select value={formData.type} onChange={(e) => set("type")(e.target.value)} required>
                     <option value="Blogs">Blogs</option>
                     <option value="Commercials">Commercials</option>
                   </select>
                 </div>
 
                 <div className="admin-form-group">
-                  <label>Date *</label>
+                  <label>Date</label>
                   <input
                     type="text"
                     value={formData.date}
-                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                    onChange={(e) => set("date")(e.target.value)}
                     placeholder="Sep 2025"
-                    required
                   />
                 </div>
 
                 <div className="admin-form-group">
-                  <label>Read Time / Metadata</label>
+                  <label>Read Time</label>
                   <input
                     type="text"
                     value={formData.readTime}
-                    onChange={(e) => setFormData({ ...formData, readTime: e.target.value })}
+                    onChange={(e) => set("readTime")(e.target.value)}
                     placeholder="5 min read"
                   />
                 </div>
 
                 <div className="admin-form-group">
-                  <label>Cover Image (Upload File or Enter URL)</label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageFileChange}
-                    style={{ marginBottom: "0.4rem" }}
-                  />
-                  <input
-                    type="text"
-                    value={formData.coverImage}
-                    onChange={(e) => setFormData({ ...formData, coverImage: e.target.value })}
-                    placeholder="Or paste an image URL"
-                  />
+                  <label>Subtitle</label>
+                  <input type="text" value={formData.subtitle} onChange={(e) => set("subtitle")(e.target.value)} />
                 </div>
               </div>
 
-              <div className="admin-form-group">
-                <label>Title *</label>
-                <input
-                  type="text"
-                  value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  required
-                />
-              </div>
+              <ImageField
+                label="Cover image (optional)"
+                value={formData.coverImage}
+                onChange={set("coverImage")}
+                folder="blogs"
+              />
 
               <div className="admin-form-group">
-                <label>Subtitle / Headline</label>
-                <input
-                  type="text"
-                  value={formData.subtitle}
-                  onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
-                />
+                <label>Excerpt (optional — taken from the content if empty)</label>
+                <textarea rows={2} value={formData.excerpt} onChange={(e) => set("excerpt")(e.target.value)} />
               </div>
 
-              <div className="admin-form-group">
-                <label>Excerpt / Summary *</label>
-                <textarea
-                  rows={2}
-                  value={formData.excerpt}
-                  onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
-                  required
-                />
-              </div>
+              <MarkdownField label="Content *" value={formData.content} onChange={set("content")} required />
 
-              <div className="admin-form-group">
-                <label>Full Content (Markdown or Text) *</label>
-                <textarea
-                  rows={6}
-                  value={formData.content}
-                  onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                  required
-                />
-              </div>
+              <GalleryField value={formData.gallery} onChange={set("gallery")} folder="blogs" />
+              <LinksField value={formData.links} onChange={set("links")} />
+
+              {saveError && <p className="admin-form-error">{saveError}</p>}
 
               <div className="admin-modal-footer">
-                <button
-                  type="button"
-                  className="admin-btn admin-btn--secondary"
-                  onClick={() => {
-                    setIsCreating(false);
-                    setEditingArticle(null);
-                  }}
-                >
-                  Cancel
+                <button type="button" className="admin-btn admin-btn--secondary" onClick={close}>
+                  {saveError ? "Close" : "Cancel"}
                 </button>
-                <button type="submit" className="admin-btn admin-btn--primary">
-                  Save Article
+                <button type="submit" className="admin-btn admin-btn--primary" disabled={saving}>
+                  {saving ? "Saving…" : "Save Article"}
                 </button>
               </div>
             </form>

@@ -1,0 +1,252 @@
+.ftoc {
+  --ftoc-ink: #1d1d1b;
+  --ftoc-muted: rgba(29, 29, 27, 0.28);
+  --ftoc-accent: #1d1d1b;
+  --ftoc-panel: #fffdf6;
+}
+
+.ftoc--red {
+  --ftoc-accent: #c8211b;
+}
+
+.ftoc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ftoc a,
+.ftoc a:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ftoc__title {
+  margin: 0 0 0.6rem;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ftoc-ink);
+  opacity: 0.6;
+}
+
+/* Desktop rail: dashes that expand into an outline (hover-triggered drawer). */
+.ftoc__rail {
+  position: fixed;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  max-height: 70vh;
+  width: 44px;
+  overflow: hidden;
+  padding: 14px 10px;
+  border-radius: 4px;
+  color: var(--ftoc-ink);
+  transition: width 260ms ease, background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.ftoc__rail .ftoc__title {
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 160ms ease;
+}
+
+.ftoc__rail:hover,
+.ftoc__rail:focus-within {
+  width: 280px;
+  overflow-y: auto;
+  background: var(--ftoc-panel);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.ftoc__rail:hover .ftoc__title,
+.ftoc__rail:focus-within .ftoc__title {
+  opacity: 0.6;
+}
+
+.ftoc__rail a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 22px;
+  padding: 3px 0;
+}
+
+.ftoc__dash {
+  flex: none;
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ftoc-muted);
+  transition: width 220ms ease, background-color 220ms ease;
+}
+
+.ftoc__item--h3 .ftoc__dash {
+  width: 8px;
+  margin-left: 6px;
+}
+
+.ftoc__item.is-active .ftoc__dash {
+  width: 24px;
+  height: 3px;
+  background: var(--ftoc-accent);
+}
+
+.ftoc__item--h3.is-active .ftoc__dash {
+  width: 18px;
+}
+
+.ftoc__label {
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 0.86rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.ftoc__item--h3 .ftoc__label {
+  font-size: 0.8rem;
+  opacity: 0;
+}
+
+.ftoc__rail:hover .ftoc__label,
+.ftoc__rail:focus-within .ftoc__label {
+  opacity: 0.7;
+}
+
+.ftoc__rail:hover .is-active .ftoc__label,
+.ftoc__rail:focus-within .is-active .ftoc__label {
+  opacity: 1;
+  font-weight: 600;
+  color: var(--ftoc-accent);
+}
+
+.ftoc__rail a:hover .ftoc__dash {
+  background: var(--ftoc-ink);
+}
+
+.ftoc__rail a:focus-visible {
+  outline: 2px solid var(--ftoc-accent);
+  outline-offset: 2px;
+}
+
+/* Mobile: compact tick-bar pill + bottom sheet. */
+.ftoc__pill,
+.ftoc__backdrop {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .ftoc__rail {
+    display: none;
+  }
+
+  .ftoc__pill {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    padding: 12px 14px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 999px;
+    background: var(--ftoc-panel);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+    cursor: pointer;
+  }
+
+  .ftoc__tick {
+    flex: none;
+    width: 10px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--ftoc-muted);
+    transition: width 200ms ease, background-color 200ms ease;
+  }
+
+  .ftoc__tick.is-active {
+    width: 22px;
+    background: var(--ftoc-accent);
+  }
+
+  .ftoc__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(0, 0, 0, 0.32);
+    animation: ftoc-fade 180ms ease;
+  }
+
+  .ftoc__sheet {
+    width: 100%;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 18px 20px calc(20px + env(safe-area-inset-bottom));
+    border-radius: 10px 10px 0 0;
+    background: var(--ftoc-panel);
+    color: var(--ftoc-ink);
+    animation: ftoc-up 220ms ease;
+  }
+
+  .ftoc__sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ftoc__close {
+    border: 0;
+    background: none;
+    font-size: 1rem;
+    color: var(--ftoc-ink);
+    cursor: pointer;
+    padding: 6px;
+  }
+
+  .ftoc__sheet a {
+    display: block;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  .ftoc__sheet .ftoc__label {
+    opacity: 1;
+    white-space: normal;
+  }
+
+  .ftoc__sheet .ftoc__item--h3 a {
+    padding-left: 16px;
+  }
+
+  .ftoc__sheet .is-active .ftoc__label {
+    font-weight: 600;
+    color: var(--ftoc-accent);
+  }
+}
+
+@keyframes ftoc-fade {
+  from { opacity: 0; }
+}
+
+@keyframes ftoc-up {
+  from { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ftoc *,
+  .ftoc__rail {
+    transition: none !important;
+    animation: none !important;
+  }
+}

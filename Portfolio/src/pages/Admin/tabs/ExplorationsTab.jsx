@@ -1,129 +1,115 @@
 import { useState } from "react";
 import { usePortfolioData } from "../../../context/PortfolioDataContext";
+import { resolveMediaUrl } from "../../../lib/portfolioApi";
+import { THREADS, makeSlug, threadFor } from "../../../lib/portfolioMappers";
+import {
+  GalleryField,
+  ImageField,
+  LinksField,
+  MarkdownField,
+  PublishFields,
+} from "../components/PostFields";
+
+const EMPTY = {
+  title: "",
+  category: "PRDs & Case Studies",
+  badgeLabel: "",
+  thread: "Strategy",
+  coverImage: "",
+  summary: "",
+  content: "",
+  tagsStr: "",
+  whyBuilt: "",
+  whatLearned: "",
+  publishedAt: "",
+  slug: "",
+  gallery: [],
+  links: [],
+  showToc: true,
+  isPublished: true,
+};
 
 export default function ExplorationsTab() {
-  const { explorations = [], addExploration, updateExploration, deleteExploration } =
-    usePortfolioData();
-
+  const { explorations = [], addExploration, updateExploration, deleteExploration } = usePortfolioData();
   const [editingItem, setEditingItem] = useState(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [formData, setFormData] = useState(EMPTY);
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
-  const [formData, setFormData] = useState({
-    title: "",
-    category: "PRDs & Case Studies",
-    badgeLabel: "PRD & User Flow",
-    image: "",
-    summary: "",
-    link: "",
-    linkText: "View Document ↗",
-    tagsStr: "Product Thinking, PRD",
-    accentColor: "butter",
-    whyBuilt: "",
-    whatLearned: "",
-  });
+  const set = (key) => (value) => setFormData((prev) => ({ ...prev, [key]: value }));
+  const close = () => {
+    setIsCreating(false);
+    setEditingItem(null);
+    setSaveError("");
+  };
 
   const openCreateModal = () => {
-    setFormData({
-      title: "",
-      category: "PRDs & Case Studies",
-      badgeLabel: "PRD & User Flow",
-      image: "",
-      summary: "",
-      link: "",
-      linkText: "View Document ↗",
-      tagsStr: "Product Thinking, PRD",
-      accentColor: "butter",
-      whyBuilt: "",
-      whatLearned: "",
-    });
+    setFormData({ ...EMPTY, publishedAt: new Date().toISOString().slice(0, 10) });
+    setSlugTouched(false);
     setIsCreating(true);
     setEditingItem(null);
   };
 
   const openEditModal = (item) => {
     setFormData({
-      title: item.title || "",
-      category: item.category || "PRDs & Case Studies",
-      badgeLabel: item.badgeLabel || "",
-      image: item.image || "",
-      summary: item.summary || "",
-      link: item.link || "",
-      linkText: item.linkText || "View Document ↗",
+      ...EMPTY,
+      ...item,
+      thread: threadFor(item),
       tagsStr: (item.tags || []).join(", "),
-      accentColor: item.accentColor || "butter",
-      whyBuilt: item.whyBuilt || "",
-      whatLearned: item.whatLearned || "",
+      publishedAt: item.publishedAt ? String(item.publishedAt).slice(0, 10) : "",
+      links: item.links ?? [],
+      gallery: item.gallery ?? [],
     });
+    setSlugTouched(true);
     setEditingItem(item);
     setIsCreating(false);
   };
 
-  const handleImageFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setFormData((prev) => ({ ...prev, image: reader.result }));
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  const otherSlugs = explorations.filter((x) => x.id !== editingItem?.id).map((x) => x.slug);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const tags = formData.tagsStr
-      .split(",")
-      .map((t) => t.trim())
-      .filter(Boolean);
-
+    const { tagsStr, ...rest } = formData;
     const payload = {
-      title: formData.title,
-      category: formData.category,
+      ...rest,
       badgeLabel: formData.badgeLabel || formData.category,
-      image: formData.image,
-      summary: formData.summary,
-      link: formData.link,
-      linkText: formData.linkText,
-      tags,
-      accentColor: formData.accentColor,
-      whyBuilt: formData.whyBuilt,
-      whatLearned: formData.whatLearned,
+      tags: tagsStr.split(",").map((t) => t.trim()).filter(Boolean),
+      slug: formData.slug || makeSlug(formData.title, otherSlugs),
+      links: formData.links.filter((l) => l.url),
     };
-
-    if (isCreating) {
-      addExploration(payload);
-    } else if (editingItem) {
-      updateExploration(editingItem.id, payload);
+    setSaving(true);
+    const saved = isCreating
+      ? await addExploration(payload)
+      : await updateExploration(editingItem.id, payload);
+    setSaving(false);
+    if (!saved) {
+      setSaveError("Saved on this device, but the portfolio API didn't accept it. Use Retry in the alert at the top of the page.");
+      return;
     }
-
-    setIsCreating(false);
-    setEditingItem(null);
+    close();
   };
 
   return (
     <div className="admin-tab">
       <div className="admin-tab-header">
         <div>
-          <h3>Explorer Items (PRDs, Experiments, Rabbit Holes)</h3>
-          <p>Manage PRDs, BRDs, case studies, experiments, and 2:17 AM thoughts.</p>
+          <h3>Explorer case files (teardowns, PRDs, experiments)</h3>
+          <p>Each one is a card on the board and a full page at /explorer/&lt;slug&gt;.</p>
         </div>
-        <button
-          type="button"
-          className="admin-btn admin-btn--primary"
-          onClick={openCreateModal}
-        >
-          + Add New Exploration / PRD
+        <button type="button" className="admin-btn admin-btn--primary" onClick={openCreateModal}>
+          + Add New Case File
         </button>
       </div>
 
-      {/* Table / List */}
       <div className="admin-table-wrapper">
         <table className="admin-table">
           <thead>
             <tr>
               <th>Image</th>
               <th>Title & Details</th>
-              <th>Category</th>
+              <th>Thread / Category</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -131,19 +117,14 @@ export default function ExplorationsTab() {
             {explorations.map((item) => (
               <tr key={item.id}>
                 <td style={{ width: "70px" }}>
-                  {item.image ? (
+                  {item.coverImage ? (
                     <img
-                      src={item.image}
+                      src={resolveMediaUrl(item.coverImage)}
                       alt={item.title}
-                      style={{
-                        width: "56px",
-                        height: "40px",
-                        objectFit: "cover",
-                        borderRadius: "4px",
-                      }}
+                      style={{ width: "56px", height: "40px", objectFit: "cover", borderRadius: "4px" }}
                     />
                   ) : (
-                    <span className="admin-subtext">Text/Note</span>
+                    <span className="admin-subtext">No pic</span>
                   )}
                 </td>
                 <td>
@@ -152,24 +133,20 @@ export default function ExplorationsTab() {
                   <span className="admin-subtext">{item.summary?.slice(0, 65)}...</span>
                 </td>
                 <td>
-                  <span className="admin-badge">{item.category}</span>
+                  <span className="admin-badge">{threadFor(item)}</span>{" "}
+                  <span className="admin-subtext">{item.category}</span>{" "}
+                  {item.isPublished === false && <span className="admin-badge admin-badge--draft">Draft</span>}
                 </td>
                 <td>
                   <div className="admin-action-btns">
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn--small"
-                      onClick={() => openEditModal(item)}
-                    >
+                    <button type="button" className="admin-btn admin-btn--small" onClick={() => openEditModal(item)}>
                       Edit
                     </button>
                     <button
                       type="button"
                       className="admin-btn admin-btn--small admin-btn--danger"
                       onClick={() => {
-                        if (confirm(`Delete exploration item "${item.title}"?`)) {
-                          deleteExploration(item.id);
-                        }
+                        if (confirm(`Delete "${item.title}"?`)) deleteExploration(item.id);
                       }}
                     >
                       Delete
@@ -182,35 +159,62 @@ export default function ExplorationsTab() {
         </table>
       </div>
 
-      {/* Form Modal */}
       {(isCreating || editingItem) && (
         <div className="admin-modal-overlay">
           <div className="admin-modal">
             <div className="admin-modal-header">
-              <h4>{isCreating ? "Add Exploration / PRD" : "Edit Exploration Item"}</h4>
-              <button
-                type="button"
-                className="admin-modal-close"
-                onClick={() => {
-                  setIsCreating(false);
-                  setEditingItem(null);
-                }}
-              >
+              <h4>{isCreating ? "Add Case File" : "Edit Case File"}</h4>
+              <button type="button" className="admin-modal-close" onClick={close}>
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="admin-form">
+              <div className="admin-form-group">
+                <label>Title *</label>
+                <input
+                  type="text"
+                  value={formData.title}
+                  onChange={(e) => {
+                    const title = e.target.value;
+                    setFormData((prev) => ({
+                      ...prev,
+                      title,
+                      slug: slugTouched ? prev.slug : makeSlug(title, otherSlugs),
+                    }));
+                  }}
+                  required
+                />
+              </div>
+
+              <PublishFields
+                basePath="/explorer"
+                slug={formData.slug}
+                onSlug={(v) => {
+                  setSlugTouched(true);
+                  set("slug")(v);
+                }}
+                showToc={formData.showToc}
+                onShowToc={set("showToc")}
+                isPublished={formData.isPublished}
+                onPublished={set("isPublished")}
+              />
+
               <div className="admin-form-grid">
                 <div className="admin-form-group">
-                  <label>Section Category *</label>
-                  <select
-                    value={formData.category}
-                    onChange={(e) =>
-                      setFormData({ ...formData, category: e.target.value })
-                    }
-                    required
-                  >
+                  <label>Board thread *</label>
+                  <select value={formData.thread} onChange={(e) => set("thread")(e.target.value)} required>
+                    {THREADS.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="admin-form-group">
+                  <label>Filter category *</label>
+                  <select value={formData.category} onChange={(e) => set("category")(e.target.value)} required>
                     <option value="PRDs & Case Studies">PRDs & Case Studies</option>
                     <option value="Experiments">Experiments</option>
                     <option value="Rabbit Hole">Rabbit Hole</option>
@@ -219,150 +223,75 @@ export default function ExplorationsTab() {
                 </div>
 
                 <div className="admin-form-group">
-                  <label>Badge / Sticker Label</label>
+                  <label>Card label</label>
                   <input
                     type="text"
                     value={formData.badgeLabel}
-                    onChange={(e) =>
-                      setFormData({ ...formData, badgeLabel: e.target.value })
-                    }
-                    placeholder="PRD & User Flow"
+                    onChange={(e) => set("badgeLabel")(e.target.value)}
+                    placeholder="Teardown, PRD & User Flow…"
                   />
                 </div>
 
                 <div className="admin-form-group">
-                  <label>Pastel Card Accent Color</label>
-                  <select
-                    value={formData.accentColor}
-                    onChange={(e) =>
-                      setFormData({ ...formData, accentColor: e.target.value })
-                    }
-                  >
-                    <option value="butter">Butter Yellow</option>
-                    <option value="lavender">Lavender</option>
-                    <option value="mint">Mint Green</option>
-                    <option value="sky">Sky Blue</option>
-                    <option value="coral">Peach Coral</option>
-                    <option value="cream">Clean White</option>
-                  </select>
-                </div>
-
-                <div className="admin-form-group">
-                  <label>Cover Photo (Upload File or Enter URL)</label>
+                  <label>Published on</label>
                   <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageFileChange}
-                    style={{ marginBottom: "0.4rem" }}
-                  />
-                  <input
-                    type="text"
-                    value={formData.image}
-                    onChange={(e) =>
-                      setFormData({ ...formData, image: e.target.value })
-                    }
-                    placeholder="Or paste image URL"
+                    type="date"
+                    value={formData.publishedAt}
+                    onChange={(e) => set("publishedAt")(e.target.value)}
                   />
                 </div>
               </div>
 
               <div className="admin-form-group">
-                <label>Title *</label>
-                <input
-                  type="text"
-                  value={formData.title}
-                  onChange={(e) =>
-                    setFormData({ ...formData, title: e.target.value })
-                  }
-                  required
-                />
+                <label>Card summary *</label>
+                <textarea rows={2} value={formData.summary} onChange={(e) => set("summary")(e.target.value)} required />
               </div>
 
-              <div className="admin-form-group">
-                <label>Summary / Overview *</label>
-                <textarea
-                  rows={3}
-                  value={formData.summary}
-                  onChange={(e) =>
-                    setFormData({ ...formData, summary: e.target.value })
-                  }
-                  required
-                />
-              </div>
+              <ImageField
+                label="Cover image (optional)"
+                value={formData.coverImage}
+                onChange={set("coverImage")}
+                folder="explorations"
+              />
 
               <div className="admin-form-grid">
                 <div className="admin-form-group">
-                  <label>Document / PRD / Demo Link</label>
-                  <input
-                    type="text"
-                    value={formData.link}
-                    onChange={(e) =>
-                      setFormData({ ...formData, link: e.target.value })
-                    }
-                    placeholder="https://drive.google.com/... or Figma link"
-                  />
+                  <label>The question (optional)</label>
+                  <textarea rows={2} value={formData.whyBuilt} onChange={(e) => set("whyBuilt")(e.target.value)} />
                 </div>
-
                 <div className="admin-form-group">
-                  <label>Link Button Label</label>
-                  <input
-                    type="text"
-                    value={formData.linkText}
-                    onChange={(e) =>
-                      setFormData({ ...formData, linkText: e.target.value })
-                    }
-                    placeholder="View PRD Document ↗"
+                  <label>What I found (optional)</label>
+                  <textarea
+                    rows={2}
+                    value={formData.whatLearned}
+                    onChange={(e) => set("whatLearned")(e.target.value)}
                   />
                 </div>
               </div>
 
+              <MarkdownField label="Full write-up (optional)" value={formData.content} onChange={set("content")} />
+
               <div className="admin-form-group">
-                <label>Tags (Comma Separated)</label>
+                <label>Tags (comma separated)</label>
                 <input
                   type="text"
                   value={formData.tagsStr}
-                  onChange={(e) =>
-                    setFormData({ ...formData, tagsStr: e.target.value })
-                  }
-                  placeholder="PRD, User Flow, AI"
+                  onChange={(e) => set("tagsStr")(e.target.value)}
+                  placeholder="Onboarding, PLG, AI"
                 />
               </div>
 
-              <div className="admin-form-group">
-                <label>Why I Built / Dived Into This (Optional)</label>
-                <textarea
-                  rows={2}
-                  value={formData.whyBuilt}
-                  onChange={(e) =>
-                    setFormData({ ...formData, whyBuilt: e.target.value })
-                  }
-                />
-              </div>
+              <GalleryField value={formData.gallery} onChange={set("gallery")} folder="explorations" />
+              <LinksField value={formData.links} onChange={set("links")} />
 
-              <div className="admin-form-group">
-                <label>What I Learned / Key Takeaways (Optional)</label>
-                <textarea
-                  rows={2}
-                  value={formData.whatLearned}
-                  onChange={(e) =>
-                    setFormData({ ...formData, whatLearned: e.target.value })
-                  }
-                />
-              </div>
+              {saveError && <p className="admin-form-error">{saveError}</p>}
 
               <div className="admin-modal-footer">
-                <button
-                  type="button"
-                  className="admin-btn admin-btn--secondary"
-                  onClick={() => {
-                    setIsCreating(false);
-                    setEditingItem(null);
-                  }}
-                >
-                  Cancel
+                <button type="button" className="admin-btn admin-btn--secondary" onClick={close}>
+                  {saveError ? "Close" : "Cancel"}
                 </button>
-                <button type="submit" className="admin-btn admin-btn--primary">
-                  Save Exploration
+                <button type="submit" className="admin-btn admin-btn--primary" disabled={saving}>
+                  {saving ? "Saving…" : "Save Case File"}
                 </button>
               </div>
             </form>
