@@ -25,7 +25,7 @@ export default function PostExtras({ gallery = [], links = [], className = "" })
             {linkRows.map((l, i) => (
               <li key={l.url + i}>
                 <a href={l.url} target="_blank" rel="noreferrer">
-                  {l.label || l.url} <span aria-hidden="true">↗</span>
+                  {(l.label || l.url).replace(/[\s↗]+$/u, "")} <span aria-hidden="true">↗</span>
                 </a>
               </li>
             ))}

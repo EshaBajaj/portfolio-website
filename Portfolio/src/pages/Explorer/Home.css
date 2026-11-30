@@ -495,3 +495,487 @@
     transition: none;
   }
 }
+
+/* Product skills and case files stay in clear sections; no threads run between cards. */
+.explorer-hero-section {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.explorer-hero-container {
+  min-height: 180px;
+}
+
+.explorer-hero-text {
+  max-width: 700px;
+}
+
+.explorer-hero-title {
+  font-family: "Bebas Neue", Impact, sans-serif;
+  font-size: clamp(4rem, 9vw, 7rem);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.explorer-hero-subtitle {
+  max-width: 570px;
+  margin: 1rem 0 0;
+  color: var(--board-muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.explorer-skills-heading {
+  margin: 1rem 0 1rem;
+}
+
+.explorer-skills-heading h2,
+.explorer-case-heading h2 {
+  margin: 0;
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+  line-height: 1.1;
+}
+
+.explorer-skills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.explorer-skill {
+  position: relative;
+  display: flex;
+  min-height: 142px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 1.1rem 3.25rem 1.1rem 1.2rem;
+  border: 1px solid rgba(27, 28, 30, 0.16);
+  border-top: 4px solid var(--board-red);
+  border-radius: 4px;
+  background: #fbfaf7;
+  color: var(--board-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.explorer-skill:hover,
+.explorer-skill.is-active {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(25, 25, 25, 0.1);
+}
+
+.explorer-skill.is-active {
+  background: #fff;
+  outline: 2px solid var(--board-red);
+  outline-offset: 1px;
+}
+
+.explorer-skill__name {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.explorer-skill__detail {
+  color: var(--board-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.explorer-skill__count {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #eee9df;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.explorer-case-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 3rem 0 0.8rem;
+}
+
+.explorer-case-heading > span {
+  color: var(--board-muted);
+  font-size: 0.85rem;
+}
+
+.board {
+  padding: 0.75rem 0 2rem;
+}
+
+.board__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board__cards > li {
+  min-width: 0;
+}
+
+.case-card {
+  height: 100%;
+  transform: none;
+}
+
+.case-card__pin {
+  display: none;
+}
+
+.case-card__link {
+  height: 100%;
+}
+
+.case-card__strip {
+  height: 170px;
+}
+
+.case-card__body {
+  min-height: 190px;
+}
+
+.case-card__eyebrow {
+  letter-spacing: 0.08em;
+}
+
+.case-card--genai { --strip: #d6e2fb; }
+.case-card--development { --strip: #d9ecd0; }
+.case-card--userresearch { --strip: #f9e9c4; }
+.case-card--dataanalysis { --strip: #f7dccf; }
+.case-card--productstrategy { --strip: #e3dcf5; }
+.case-card--toolsandsystems { --strip: #d3eee6; }
+
+@media (max-width: 1024px) {
+  .explorer-skills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .board__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+  }
+
+  .explorer-hero-illustration {
+    width: 300px;
+    height: 330px;
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 767px) {
+  .explorer-hero-container {
+    min-height: 0;
+  }
+
+  .explorer-hero-title {
+    font-size: 4rem;
+  }
+
+  .explorer-skills {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .explorer-skill {
+    min-height: 112px;
+  }
+
+  .explorer-case-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-top: 2rem;
+  }
+
+  .board__cards {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .case-card__body {
+    min-height: 0;
+  }
+
+  .case-card__strip {
+    height: 190px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explorer-skill {
+    transition: none;
+  }
+}
+.board__cards > :nth-child(n) {
+  margin: 0;
+}
+
+.explorer-product-map {
+  position: relative;
+  isolation: isolate;
+}
+
+.explorer-product-strings {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.explorer-product-strings path {
+  fill: none;
+  stroke: var(--board-red);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.78;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  animation: product-string-draw 1.15s ease-out forwards;
+}
+
+@keyframes product-string-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.explorer-hero-text,
+.explorer-hero-illustration,
+.explorer-content-section > * {
+  position: relative;
+  z-index: 1;
+}
+
+.explorer-skill {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explorer-product-strings path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+.explorer-hero-section,
+.explorer-content-section {
+  z-index: auto;
+}
+
+.explorer-product-strings {
+  z-index: 1;
+}
+
+.explorer-hero-text,
+.explorer-hero-illustration,
+.explorer-content-section > *,
+.explorer-skill {
+  z-index: 2;
+}
+
+/* Title centred on top, with red strings pinned across it (not to the cards). */
+.explorer-hero-container {
+  justify-content: center;
+}
+
+.explorer-hero-text {
+  max-width: 820px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.explorer-hero-subtitle {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.explorer-title-board {
+  position: relative;
+  display: inline-block;
+  padding: 1.1rem 2.2rem;
+}
+
+.explorer-title-board .explorer-hero-title {
+  position: relative;
+  z-index: 0;
+}
+
+.explorer-title-strings {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.explorer-title-strings path {
+  fill: none;
+  stroke: var(--board-red);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.2));
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  animation: product-string-draw 1.15s ease-out forwards;
+}
+
+.explorer-title-pin {
+  position: absolute;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e0443d, var(--board-red-deep) 70%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* The illustration stays beside the centred title instead of under it. */
+@media (max-width: 1200px) {
+  .explorer-hero-illustration {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explorer-title-strings path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+.explorer-hero-section .explorer-hero-text {
+  margin-top: 1.25rem;
+}
+
+.explorer-case-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.explorer-show-all {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--board-red);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.explorer-case-heading {
+  margin-top: 1.5rem;
+}
+
+/* Keep cover images inside their strip so they never cover the card text. */
+.case-card__strip {
+  position: relative;
+  overflow: hidden;
+}
+
+.case-card__strip img {
+  position: absolute;
+  inset: 0;
+}
+
+/* —— Case files as a sideways slider with arrows —— */
+.board--slider {
+  position: relative;
+}
+
+.board__arrows {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 0 0.9rem;
+}
+
+.board__arrow {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(27, 28, 30, 0.2);
+  border-radius: 50%;
+  background: #fbfaf7;
+  color: var(--board-ink);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.board__arrow:hover:not(:disabled) {
+  border-color: var(--board-red);
+  background: var(--board-red);
+  color: #fff;
+}
+
+.board__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.board--slider .board__cards {
+  justify-content: start;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3rem) / 2.4);
+  gap: 1.5rem;
+  margin: 0 -6px;
+  padding: 6px 6px 18px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(27, 28, 30, 0.2) transparent;
+}
+
+.board--slider .case-card {
+  scroll-snap-align: start;
+}
+
+.board--slider .board__cards:focus-visible {
+  outline: 2px solid var(--board-red);
+  outline-offset: 4px;
+}
+
+@media (max-width: 1024px) {
+  .board--slider .board__cards {
+    grid-auto-columns: calc((100% - 1.2rem) / 1.6);
+    gap: 1.2rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .board__arrows {
+    margin: 0 0 0.75rem;
+  }
+
+  .board--slider .board__cards {
+    grid-template-columns: none;
+    grid-auto-columns: 86%;
+    gap: 1rem;
+  }
+}

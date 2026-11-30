@@ -10,7 +10,6 @@ import AdminLayout from "./pages/Admin/AdminLayout";
 import AdminLogin from "./pages/Admin/AdminLogin";
 import { PortfolioDataProvider } from "./context/PortfolioDataProvider";
 
-import PortraitLoader from "./components/Loader/PortraitLoader";
 import TargetCursor from "./components/Cursor/TargetCursor";
 
 function AppContent() {
@@ -22,7 +21,6 @@ function AppContent() {
 
   return (
     <>
-      <PortraitLoader />
       {!useDefaultCursor && (
         <TargetCursor
           spinDuration={2}

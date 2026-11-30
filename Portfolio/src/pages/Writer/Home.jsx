@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
-import BirdCard from "./components/BirdCard";
+import { sortNewestFirst } from "../../lib/portfolioMappers";
 import BlogTileGrid from "./components/BlogTileGrid";
 import birdImg from "./assets/flying-bird.png";
 import writerImg from "../../assets/images/writer.JPG";
@@ -26,7 +26,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
 
-  const allArticles = articles.filter((a) => a.isPublished !== false);
+  const allArticles = sortNewestFirst(articles.filter((a) => a.isPublished !== false));
 
   const filteredArticles = activeCategory === "All"
     ? allArticles
@@ -51,8 +51,8 @@ export default function Home() {
         </button>
         <nav className={`writer-nav__links ${menuOpen ? "is-open" : ""}`}>
           <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
-          <a href="#promise" onClick={() => setMenuOpen(false)}>Promise</a>
           <a href="#blogs" onClick={() => setMenuOpen(false)}>Writings & Work</a>
+          <a href="#promise" onClick={() => setMenuOpen(false)}>Promise</a>
           <a href="#journey" onClick={() => setMenuOpen(false)}>Journey</a>
         </nav>
       </header>
@@ -77,29 +77,6 @@ export default function Home() {
           <p className="writer-hero__text">
             This is my writer lane
           </p>
-        </div>
-      </section>
-
-      <section className="writer-section writer-promise" id="promise">
-        <div className="writer-promise__header">
-          <h2 className="writer-promise__title">
-            A PROMISE <em>from</em> MY BRAND <em>to</em> YOURS
-          </h2>
-          <div className="writer-promise__intro">
-            <p>
-              How do I Approach Writing 
-            </p>
-          </div>
-        </div>
-        <div className="writer-promise__grid">
-          {PROMISE_CARDS.map((card) => (
-            <BirdCard
-              key={card.title}
-              title={card.title}
-              text={card.text}
-              color={card.color}
-            />
-          ))}
         </div>
       </section>
 
@@ -137,9 +114,28 @@ export default function Home() {
         {!dataReady ? (
           <p className="section-copy centered-status">Loading publications...</p>
         ) : (
-          <BlogTileGrid articles={filteredArticles} />
+          <BlogTileGrid key={activeCategory} articles={filteredArticles} />
         )}
       </section>
+
+      <section className="writer-section writer-promise writer-promise--compact" id="promise">
+        <div className="writer-promise__header">
+          <h2 className="writer-promise__title">
+            A PROMISE <em>from</em> MY BRAND <em>to</em> YOURS
+          </h2>
+          <p className="writer-promise__intro">How do I approach writing</p>
+        </div>
+        <div className="writer-promise__grid">
+          {PROMISE_CARDS.map((card, i) => (
+            <article key={card.title} className="writer-promise-mini">
+              <span className="writer-promise-mini__no">0{i + 1}</span>
+              <h3 className="writer-promise-mini__title">{card.title}</h3>
+              <p className="writer-promise-mini__text">{card.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
 
       <section className="writer-section writer-journey" id="journey">
         <h2 className="writer-journey__title">

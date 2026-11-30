@@ -4,7 +4,7 @@
  */
 import { slugify } from "../components/Reader/headings";
 
-export const THREADS = ["Gen AI", "Development", "UX", "Data", "Strategy", "Tools"];
+export const THREADS = ["Gen AI", "Development", "User Research", "Data Analysis", "Product Strategy", "Tools & Systems"];
 
 function asList(value) {
   if (Array.isArray(value)) return value;
@@ -69,7 +69,6 @@ export function normalizeExploration(row) {
     whatLearned: row.what_learned || row.whatLearned || "",
     gallery: asList(row.gallery),
     links,
-    // Explorations have no free-text date; derive it so edits to publishedAt show up.
     date: displayDate({ published_at: row.published_at || row.publishedAt, created_at: row.created_at }),
     publishedAt: row.published_at || row.publishedAt || "",
     showToc: (row.show_toc ?? row.showToc) !== false,
@@ -84,7 +83,6 @@ export function makeSlug(title, existing = []) {
   return slug;
 }
 
-/** Bring articles/explorations in the shared document to one shape. */
 export function normalizePortfolioData(data) {
   return {
     ...data,
@@ -94,19 +92,48 @@ export function normalizePortfolioData(data) {
 }
 
 const CATEGORY_THREAD = {
-  "PRDs & Case Studies": "Strategy",
-  "PRDs & BRDs": "Strategy",
+  "PRDs & Case Studies": "Product Strategy",
+  "PRDs & BRDs": "Product Strategy",
   "Rabbit Hole": "Development",
   Experiments: "Gen AI",
-  "Desk Notes": "Tools",
+  "Desk Notes": "Tools & Systems",
 };
 
-/** Board thread for an exploration: explicit value, else a guess from tags/category. */
+const THREAD_ALIASES = {
+  UX: "User Research",
+  "User research": "User Research",
+  Data: "Data Analysis",
+  "Data analysis": "Data Analysis",
+  Strategy: "Product Strategy",
+  Tools: "Tools & Systems",
+};
+
 export function threadFor(item) {
-  if (THREADS.includes(item.thread)) return item.thread;
+  const explicit = THREAD_ALIASES[item.thread] || item.thread;
+  if (THREADS.includes(explicit)) return explicit;
+
   const tags = (item.tags || []).join(" ").toLowerCase();
   if (/\b(ai|llm|rag|gpt|agent|genai|ml)\b/.test(tags)) return "Gen AI";
-  if (/\b(ux|ui|design|research|figma)\b/.test(tags)) return "UX";
-  if (/\b(data|sql|analytics|metrics)\b/.test(tags)) return "Data";
-  return CATEGORY_THREAD[item.category] || "Strategy";
+  if (/\b(ux|ui|design|research|figma|user interview|usability)\b/.test(tags)) return "User Research";
+  if (/\b(data|sql|analytics|metrics|analysis)\b/.test(tags)) return "Data Analysis";
+  if (/\b(dev|development|api|browser|coding|prototype|engineering)\b/.test(tags)) return "Development";
+  return CATEGORY_THREAD[item.category] || "Product Strategy";
+}
+
+/** Timestamp for ordering posts: publishedAt, else a "Sep 2026"-style date, else 0. */
+function postTime(item) {
+  for (const value of [item.publishedAt, item.date]) {
+    if (!value) continue;
+    const t = Date.parse(/^\d{4}-\d{2}/.test(value) ? value : `1 ${value}`);
+    if (!Number.isNaN(t)) return t;
+  }
+  return 0;
+}
+
+/** Newest first; posts with the same date keep their stored order. */
+export function sortNewestFirst(items) {
+  return items
+    .map((item, i) => ({ item, i, t: postTime(item) }))
+    .sort((a, b) => b.t - a.t || a.i - b.i)
+    .map(({ item }) => item);
 }

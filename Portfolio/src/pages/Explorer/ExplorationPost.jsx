@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
-import { threadFor } from "../../lib/portfolioMappers";
+import { sortNewestFirst, threadFor } from "../../lib/portfolioMappers";
 import { resolveMediaUrl } from "../../lib/portfolioApi";
 import MarkdownArticle from "../../components/Reader/MarkdownArticle";
 import FloatingToc from "../../components/Reader/FloatingToc";
@@ -13,8 +13,12 @@ export default function ExplorationPost() {
   const { slug } = useParams();
   const { explorations, dataReady } = usePortfolioData();
 
-  const index = explorations.findIndex((e) => e.slug === slug || String(e.id) === slug);
-  const item = index >= 0 && explorations[index].isPublished !== false ? explorations[index] : null;
+  // Same order and numbering as the board: published case files, newest first.
+  const cases = sortNewestFirst(explorations.filter((e) => e.isPublished !== false));
+  const index = cases.findIndex((e) => e.slug === slug || String(e.id) === slug);
+  const item = index >= 0 ? cases[index] : null;
+  const prev = index > 0 ? cases[index - 1] : null;
+  const next = index >= 0 && index < cases.length - 1 ? cases[index + 1] : null;
 
   const headings = useMemo(() => extractHeadings(item?.content), [item?.content]);
   const caseNo = String((index >= 0 ? index : 0) + 1).padStart(2, "0");
@@ -81,6 +85,25 @@ export default function ExplorationPost() {
 
             <PostExtras gallery={item.gallery} links={item.links} className="case-file__extras" />
           </article>
+
+          {(prev || next) && (
+            <nav className="case-nav" aria-label="More case files">
+              {prev ? (
+                <Link to={`/explorer/${prev.slug || prev.id}`} className="case-nav__link">
+                  <span className="case-nav__dir">← Previous case</span>
+                  <span className="case-nav__title">{prev.title}</span>
+                </Link>
+              ) : (
+                <span />
+              )}
+              {next && (
+                <Link to={`/explorer/${next.slug || next.id}`} className="case-nav__link case-nav__link--next">
+                  <span className="case-nav__dir">Next case →</span>
+                  <span className="case-nav__title">{next.title}</span>
+                </Link>
+              )}
+            </nav>
+          )}
         </>
       )}
     </div>

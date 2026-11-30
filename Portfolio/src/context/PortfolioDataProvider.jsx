@@ -135,11 +135,24 @@ export function PortfolioDataProvider({ children }) {
     saveQueue.current = saveQueue.current
       .catch(() => {})
       .then(async () => {
-        const prepared = await prepareSharedData(next);
-        await savePortfolioData(prepared);
-        if (dataRef.current === next) {
-          dataRef.current = prepared;
-          setData(prepared);
+        // Re-apply this change to the latest saved data rather than this tab's copy,
+        // which may be stale (another tab or device may have saved since it loaded).
+        // If someone saves in between, the server refuses (409) and we try again.
+        for (let attempt = 0; ; attempt += 1) {
+          const latest = await getPortfolioData();
+          const merged = latest.initialized ? update(normalizePortfolioData(latest.data)) : next;
+          const prepared = await prepareSharedData(merged);
+          try {
+            await savePortfolioData(prepared, latest.initialized ? latest.version : undefined);
+          } catch (error) {
+            if (error.status === 409 && attempt < 2) continue;
+            throw error;
+          }
+          if (dataRef.current === next) {
+            dataRef.current = prepared;
+            setData(prepared);
+          }
+          return;
         }
       })
       .then(() => {

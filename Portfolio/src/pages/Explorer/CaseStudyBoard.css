@@ -1,0 +1,159 @@
+/* Compact header on the page background: strings and stamp behind, illustration in front. */
+.pt-hero {
+  position: relative;
+  max-width: 1180px;
+  height: clamp(240px, 28vw, 340px);
+  margin: 0 auto;
+}
+
+.pt-hero__strings {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pt-hero__strings path {
+  fill: none;
+  stroke: #c8211b;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+}
+
+.pt-hero__pin {
+  position: absolute;
+  z-index: 2;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff6a5e, #8f1712 70%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.pt-hero__stamp {
+  position: absolute;
+  top: 50%;
+  left: 38%;
+  z-index: 3;
+  margin: 0;
+  padding: 0.1em 0.45em 0;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  border: 5px solid #c8211b;
+  border-radius: 6px;
+  background: #fbf7ef;
+  box-shadow: inset 0 0 0 3px #fbf7ef, inset 0 0 0 5px #c8211b, 0 10px 22px rgba(0, 0, 0, 0.18);
+  color: #c8211b;
+  font-family: "Bebas Neue", Impact, sans-serif;
+  font-size: clamp(2.6rem, 6.5vw, 5.6rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The illustration sits in front of the strings and the stamp. */
+.pt-hero__girl {
+  position: absolute;
+  right: 0;
+  bottom: -8%;
+  z-index: 4;
+  height: 125%;
+  width: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .pt-hero {
+    height: 220px;
+  }
+
+  .pt-hero__stamp {
+    left: 42%;
+    font-size: 2.3rem;
+  }
+
+  .pt-hero__girl {
+    height: 105%;
+    bottom: 0;
+  }
+}
+
+/* Theme chits hanging from the pins; each one filters the case files. */
+.pt-hero__chit {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px 5px;
+  transform: translate(-50%, -4px) rotate(var(--tilt));
+  border: 0;
+  border-radius: 2px;
+  background: #fbf7ef;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+  color: #1b1c1e;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.pt-hero__chit:hover {
+  background: #fff;
+}
+
+.pt-hero__chit.is-active {
+  background: #c8211b;
+  color: #fff;
+}
+
+.pt-hero__chit:focus-visible {
+  outline: 2px solid #c8211b;
+  outline-offset: 3px;
+}
+
+.pt-hero__chit .pt-hero__pin {
+  top: 0;
+  left: 50%;
+}
+
+.pt-hero__count {
+  display: inline-grid;
+  min-width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.08);
+  font-size: 0.68rem;
+  letter-spacing: 0;
+}
+
+.pt-hero__chit.is-active .pt-hero__count {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+@media (max-width: 767px) {
+  .pt-hero__chit {
+    gap: 4px;
+    padding: 4px 6px 3px;
+    font-size: 0.58rem;
+  }
+
+  .pt-hero__count {
+    min-width: 14px;
+    height: 14px;
+    font-size: 0.58rem;
+  }
+}

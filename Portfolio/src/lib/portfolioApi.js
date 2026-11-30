@@ -23,7 +23,10 @@ async function request(path, options = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(body.error || `The portfolio API request failed (${response.status}).`);
+    throw Object.assign(
+      new Error(body.error || `The portfolio API request failed (${response.status}).`),
+      { status: response.status }
+    );
   }
   return body;
 }
@@ -32,8 +35,16 @@ export function getPortfolioData() {
   return request("/data");
 }
 
-export function savePortfolioData(data) {
-  return request("/data", { method: "PUT", body: JSON.stringify(data) });
+/**
+ * Saves the whole portfolio document. Pass the version it was based on and the
+ * server refuses (409) if someone saved a newer version in the meantime.
+ */
+export function savePortfolioData(data, version) {
+  return request("/data", {
+    method: "PUT",
+    body: JSON.stringify(data),
+    headers: version ? { "If-Match": version } : undefined,
+  });
 }
 
 export function resolveMediaUrl(url) {

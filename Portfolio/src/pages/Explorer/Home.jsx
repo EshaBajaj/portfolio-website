@@ -1,69 +1,70 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
+import { THREADS, sortNewestFirst, threadFor } from "../../lib/portfolioMappers";
 import explorerImage from "../../assets/images/explorer.jpg";
 import ExplorerBoard from "./ExplorerBoard";
+import CaseStudyBoard from "./CaseStudyBoard";
 import "./Home.css";
-
-const FILTERS = [
-  { label: "All", match: () => true },
-  { label: "Experiments", match: (c) => c === "Experiments" },
-  { label: "Rabbit Hole", match: (c) => c === "Rabbit Hole" },
-  { label: "PRDs & BRDs", match: (c) => c === "PRDs & Case Studies" || c === "PRDs & BRDs" },
-  { label: "Desk Notes", match: (c) => c === "Desk Notes" },
-];
 
 export default function ExplorerHome() {
   const { explorations } = usePortfolioData();
-  const [activeFilter, setActiveFilter] = useState("All");
-
-  const items = explorations.filter((e) => e.isPublished !== false);
-  const filter = FILTERS.find((f) => f.label === activeFilter) ?? FILTERS[0];
+  const [activeSkill, setActiveSkill] = useState("All");
+  const items = sortNewestFirst(explorations.filter((e) => e.isPublished !== false));
+  const counts = useMemo(() => {
+    const result = Object.fromEntries(THREADS.map((skill) => [skill, 0]));
+    items.forEach((item) => {
+      const skill = threadFor(item);
+      result[skill] = (result[skill] || 0) + 1;
+    });
+    return result;
+  }, [items]);
+  const visibleItems = activeSkill === "All"
+    ? items
+    : items.filter((item) => threadFor(item) === activeSkill);
 
   return (
     <div className="explorer-page-wrapper">
       <header className="explorer-simple-nav">
-        <Link to="/" className="explorer-back-cta">
-          ← Back to Profiles
-        </Link>
+        <Link to="/" className="explorer-back-cta">&larr; Back to Profiles</Link>
       </header>
 
-      <section className="explorer-hero-section">
-        <div className="explorer-hero-container">
+      <main className="explorer-product-map">
+        <section className="explorer-hero-section">
+          <CaseStudyBoard photo={explorerImage} counts={counts} active={activeSkill} onSelect={setActiveSkill} />
           <div className="explorer-hero-text">
-            <p className="explorer-hero-kicker">Case files · product teardowns</p>
-            <h1 className="explorer-hero-title">
-              things i&apos;ve been <span className="explorer-hero-highlight">messing with lately...</span>
-            </h1>
+            <p className="explorer-hero-kicker">Technical Product Management</p>
+            <p className="explorer-hero-subtitle">
+              How I explore problems, understand people, and turn ideas into useful products.
+            </p>
+          </div>
+        </section>
+
+        <section className="explorer-content-section">
+          <div className="explorer-case-heading">
+            <div>
+              <p className="explorer-hero-kicker">Research / experiments / case studies</p>
+              <h2>{activeSkill === "All" ? "Case files" : activeSkill}</h2>
+            </div>
+            <span className="explorer-case-count">
+              {visibleItems.length} {visibleItems.length === 1 ? "case file" : "case files"}
+              {activeSkill !== "All" && (
+                <button type="button" className="explorer-show-all" onClick={() => setActiveSkill("All")}>
+                  Show all
+                </button>
+              )}
+            </span>
           </div>
 
-          <div className="explorer-hero-illustration">
-            <img src={explorerImage} alt="Esha Bajaj - Explorer" className="explorer-woman-img" />
-          </div>
-        </div>
-      </section>
-
-      <section className="explorer-content-section">
-        <div className="explorer-filter-bar" role="group" aria-label="Filter case files">
-          {FILTERS.map((f) => (
-            <button
-              key={f.label}
-              type="button"
-              className={`explorer-filter-btn ${activeFilter === f.label ? "is-active" : ""}`}
-              aria-pressed={activeFilter === f.label}
-              onClick={() => setActiveFilter(f.label)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-
-        {items.length === 0 ? (
-          <p className="explorer-empty">No case files yet.</p>
-        ) : (
-          <ExplorerBoard items={items} isDimmed={(item) => !filter.match(item.category)} />
-        )}
-      </section>
+          {visibleItems.length === 0 ? (
+            <p className="explorer-empty">
+              {items.length ? "No case files in this skill area yet." : "No case files yet."}
+            </p>
+          ) : (
+            <ExplorerBoard items={visibleItems} />
+          )}
+        </section>
+      </main>
     </div>
   );
 }

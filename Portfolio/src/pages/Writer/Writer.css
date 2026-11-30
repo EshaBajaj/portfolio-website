@@ -719,3 +719,71 @@ a.writer-promise-card:hover {
   box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.15);
 }
 
+
+/* —— Promise: a quiet strip under the blogs, three matching small cards —— */
+.writer-promise--compact {
+  padding-top: 24px;
+  padding-bottom: 48px;
+}
+
+.writer-promise--compact .writer-promise__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+}
+
+.writer-promise--compact .writer-promise__title {
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+}
+
+.writer-promise--compact .writer-promise__intro {
+  margin: 0;
+  color: var(--writer-muted);
+  font-size: 0.9rem;
+}
+
+.writer-promise--compact .writer-promise__grid {
+  gap: 16px;
+}
+
+.writer-promise-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.writer-promise-mini__no {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  opacity: 0.5;
+}
+
+.writer-promise-mini__title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.writer-promise-mini__text {
+  margin: 0;
+  color: var(--writer-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 767px) {
+  .writer-promise--compact .writer-promise__grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}

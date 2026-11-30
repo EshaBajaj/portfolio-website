@@ -1,11 +1,11 @@
-import { useMemo } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
 import { resolveMediaUrl } from "../../lib/portfolioApi";
 import MarkdownArticle from "../../components/Reader/MarkdownArticle";
 import FloatingToc from "../../components/Reader/FloatingToc";
 import PostExtras from "../../components/Reader/PostExtras";
-import { extractHeadings } from "../../components/Reader/headings";
+import { collectSections } from "../../components/Reader/headings";
 import { colorForPost, TILE_COLORS } from "./blogColors";
 import "./BlogPaper.css";
 
@@ -16,7 +16,14 @@ export default function BlogPost() {
   const found = articles.find((a) => a.slug === postId || String(a.id) === postId);
   const post = found && found.isPublished !== false ? found : null;
 
-  const headings = useMemo(() => extractHeadings(post?.content), [post?.content]);
+  const bodyRef = useRef(null);
+  const [headings, setHeadings] = useState([]);
+
+  // Read sections from the rendered post (headings, or automatic parts when it has none).
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setHeadings(collectSections(bodyRef.current?.firstElementChild)));
+    return () => cancelAnimationFrame(frame);
+  }, [post?.content]);
   const tile = post ? colorForPost(post.id) : TILE_COLORS[7];
 
   return (
@@ -50,7 +57,9 @@ export default function BlogPost() {
               </figure>
             )}
 
-            <MarkdownArticle content={post.content} className="blog-paper__body" />
+            <div ref={bodyRef}>
+              <MarkdownArticle content={post.content} className="blog-paper__body" />
+            </div>
 
             <PostExtras gallery={post.gallery} links={post.links} className="blog-paper__extras" />
           </article>

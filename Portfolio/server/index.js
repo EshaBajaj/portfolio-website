@@ -72,7 +72,7 @@ database.prepare(`
   VALUES (1, ?, ?, 0)
 `).run(JSON.stringify(defaultData), new Date().toISOString());
 
-const dataQuery = database.prepare("SELECT payload, initialized FROM portfolio_data WHERE id = 1");
+const dataQuery = database.prepare("SELECT payload, initialized, updated_at FROM portfolio_data WHERE id = 1");
 const updateData = database.prepare(`
   UPDATE portfolio_data SET payload = ?, updated_at = ?, initialized = 1 WHERE id = 1
 `);
@@ -225,7 +225,7 @@ const server = createServer(async (request, response) => {
     response.writeHead(204, {
       ...corsHeaders,
       "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers": "Content-Type, If-Match",
       "Access-Control-Max-Age": "600",
     });
     response.end();
@@ -325,6 +325,7 @@ const server = createServer(async (request, response) => {
       sendJson(response, 200, {
         data: JSON.parse(row.payload),
         initialized: Boolean(row.initialized),
+        version: row.updated_at,
       }, corsHeaders);
       return;
     }
@@ -387,8 +388,16 @@ const server = createServer(async (request, response) => {
         return;
       }
 
-      updateData.run(JSON.stringify(payload), new Date().toISOString());
-      sendJson(response, 200, { ok: true }, corsHeaders);
+      // Optimistic concurrency: a save based on an older version must not overwrite a newer one.
+      const expectedVersion = request.headers["if-match"];
+      if (expectedVersion && expectedVersion !== dataQuery.get().updated_at) {
+        sendJson(response, 409, { error: "Portfolio data was changed elsewhere. Reload and try again." }, corsHeaders);
+        return;
+      }
+
+      const version = new Date().toISOString();
+      updateData.run(JSON.stringify(payload), version);
+      sendJson(response, 200, { ok: true, version }, corsHeaders);
       return;
     }
 
