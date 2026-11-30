@@ -10,6 +10,7 @@ import {
 } from "../lib/portfolioStorage";
 import {
   getPortfolioData,
+  getPortfolioSnapshot,
   importSupabaseImage,
   savePortfolioData,
   uploadPortfolioImage,
@@ -110,7 +111,18 @@ export function PortfolioDataProvider({ children }) {
       }
       setSaveError("");
     } catch (error) {
-      setSaveError(error.message);
+      // No API here (static hosting): show the published snapshot instead of old defaults.
+      try {
+        const snapshot = await getPortfolioSnapshot();
+        const shared = normalizePortfolioData(snapshot.data);
+        dataRef.current = shared;
+        setData(shared);
+        dirtyRef.current = false;
+        setNeedsInitialization(false);
+        setSaveError("");
+      } catch {
+        setSaveError(error.message);
+      }
     } finally {
       setDataReady(true);
     }

@@ -19,7 +19,11 @@ async function request(path, options = {}) {
   try {
     body = await response.json();
   } catch {
-    throw new Error(`The portfolio API returned an invalid response (${response.status}).`);
+    // A static host (e.g. Vercel) answers /api/* with the site's HTML page.
+    throw Object.assign(
+      new Error("The portfolio API isn't running on this site, so changes can't be saved here. Edit locally, run `npm run snapshot`, and push."),
+      { status: response.status, apiMissing: true }
+    );
   }
 
   if (!response.ok) {
@@ -35,6 +39,13 @@ export function getPortfolioData() {
   return request("/data");
 }
 
+/** The read-only copy written by `npm run snapshot` into public/portfolio-data.json. */
+export async function getPortfolioSnapshot() {
+  const response = await fetch(`${import.meta.env.BASE_URL}portfolio-data.json`, { cache: "no-cache" });
+  if (!response.ok) throw new Error(`No portfolio snapshot (${response.status}).`);
+  return response.json();
+}
+
 /**
  * Saves the whole portfolio document. Pass the version it was based on and the
  * server refuses (409) if someone saved a newer version in the meantime.
@@ -48,7 +59,10 @@ export function savePortfolioData(data, version) {
 }
 
 export function resolveMediaUrl(url) {
-  return url?.startsWith("/media/") ? `${API_BASE_URL}${url}` : url;
+  if (url?.startsWith("/media/")) return `${API_BASE_URL}${url}`;
+  // Older saved data points at dev-only source paths; those images now ship in public/projects/.
+  const legacy = url?.match(/^\/src\/assets\/images\/(\d+\.png)$/);
+  return legacy ? `/projects/${legacy[1]}` : url;
 }
 
 export async function importSupabaseImage(url) {

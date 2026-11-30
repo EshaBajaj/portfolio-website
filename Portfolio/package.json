@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "dev:api": "node server/index.js",
+    "snapshot": "node scripts/export-snapshot.js",
     "migrate:supabase": "node scripts/migrate-supabase.js",
     "build": "vite build",
     "lint": "eslint .",
