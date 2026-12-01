@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import { submitContactForm } from "../../lib/submitContactForm";
 import { resolveMediaUrl } from "../../lib/portfolioApi";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
-import recruiterPhoto from "../../assets/images/DSC00119.JPG";
+import recruiterPhoto from "../../assets/images/recruiter-photo.webp";
 import "./Recruiter.css";
+import { usePageMeta } from "../../lib/seo";
 
 const DEFAULT_RESUME =
   "https://drive.google.com/file/d/1CFY7JI-fQ7FN015Gq3GoLCFSd-SQ0xf4/view?usp=sharing";
@@ -112,6 +113,11 @@ function ProjectEntry({ project, index }) {
 
 export default function RecruiterHome() {
   const { projects = [], profile = {}, education = [] } = usePortfolioData();
+  usePageMeta({
+    title: "Projects, Skills & Résumé",
+    description: "Esha Bajaj's engineering portfolio: full-stack projects, toolkit, education at IIT Patna and PW Institute of Innovation, and résumé. Open to internships and full-time roles.",
+    path: "/recruiter",
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [status, setStatus] = useState(null);

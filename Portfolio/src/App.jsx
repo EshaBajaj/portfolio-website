@@ -1,14 +1,18 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import RoleSelect from "./pages/RoleSelect/RoleSelect";
-import RecruiterHome from "./pages/Recruiter/Home";
-import ExplorerHome from "./pages/Explorer/Home";
-import ExplorationPost from "./pages/Explorer/ExplorationPost";
-import WriterHome from "./pages/Writer/Home";
-import BlogPost from "./pages/Writer/BlogPost";
-import AdminLayout from "./pages/Admin/AdminLayout";
-import AdminLogin from "./pages/Admin/AdminLogin";
 import { PortfolioDataProvider } from "./context/PortfolioDataProvider";
+import ScrollManager from "./components/ScrollManager";
+
+// Each section loads its own code when first visited, so the landing page opens fast.
+const RecruiterHome = lazy(() => import("./pages/Recruiter/Home"));
+const ExplorerHome = lazy(() => import("./pages/Explorer/Home"));
+const ExplorationPost = lazy(() => import("./pages/Explorer/ExplorationPost"));
+const WriterHome = lazy(() => import("./pages/Writer/Home"));
+const BlogPost = lazy(() => import("./pages/Writer/BlogPost"));
+const AdminLayout = lazy(() => import("./pages/Admin/AdminLayout"));
+const AdminLogin = lazy(() => import("./pages/Admin/AdminLogin"));
 
 import TargetCursor from "./components/Cursor/TargetCursor";
 
@@ -29,6 +33,8 @@ function AppContent() {
         />
       )}
 
+      <ScrollManager />
+      <Suspense fallback={<div className="route-loading" aria-busy="true" />}>
       <Routes>
         <Route path="/" element={<RoleSelect />} />
         <Route path="/recruiter" element={<RecruiterHome />} />
@@ -40,6 +46,7 @@ function AppContent() {
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </>
   );
 }

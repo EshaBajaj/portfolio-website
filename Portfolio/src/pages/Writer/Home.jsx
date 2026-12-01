@@ -4,10 +4,11 @@ import { usePortfolioData } from "../../context/PortfolioDataContext";
 import { sortNewestFirst } from "../../lib/portfolioMappers";
 import BlogTileGrid from "./components/BlogTileGrid";
 import birdImg from "./assets/flying-bird.png";
-import writerImg from "../../assets/images/writer.JPG";
+import writerImg from "../../assets/images/writer.webp";
 import peepalFarmsImg from "../../assets/images/peepalFarms.png";
 import sheriyansImg from "../../assets/images/sheriyans.png";
 import "./Writer.css";
+import { usePageMeta } from "../../lib/seo";
 
 const PROMISE_CARDS = [
   { color: "lavender", title: "YOUR VISION?", text: "I research, ideate, and create content that resonates with your audience and aligns with your brand's values." },
@@ -23,6 +24,11 @@ const JOURNEY = [
 
 export default function Home() {
   const { articles, dataReady } = usePortfolioData();
+  usePageMeta({
+    title: "Writing",
+    description: "Essays and notes by Esha Bajaj on building products, engineering, AI and what she learns along the way.",
+    path: "/writer",
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
 

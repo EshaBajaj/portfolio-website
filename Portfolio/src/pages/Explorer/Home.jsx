@@ -2,13 +2,19 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
 import { THREADS, sortNewestFirst, threadFor } from "../../lib/portfolioMappers";
-import explorerImage from "../../assets/images/explorer.jpg";
+import explorerImage from "../../assets/images/explorer.webp";
 import ExplorerBoard from "./ExplorerBoard";
 import CaseStudyBoard from "./CaseStudyBoard";
 import "./Home.css";
+import { usePageMeta } from "../../lib/seo";
 
 export default function ExplorerHome() {
   const { explorations } = usePortfolioData();
+  usePageMeta({
+    title: "Product Case Studies",
+    description: "Product thinking by Esha Bajaj: case studies on Gen AI, user research, product strategy and the systems behind them.",
+    path: "/explorer",
+  });
   const [activeSkill, setActiveSkill] = useState("All");
   const items = sortNewestFirst(explorations.filter((e) => e.isPublished !== false));
   const counts = useMemo(() => {

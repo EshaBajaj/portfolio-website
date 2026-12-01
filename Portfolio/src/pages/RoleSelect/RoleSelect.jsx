@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SmileyAvatar from "./components/SmileyAvatar";
 import "./RoleSelect.css";
+import { usePageMeta } from "../../lib/seo";
 
 const PROFILES = [
   { name: "recruiter", title: "Recruiter", to: "/recruiter", start: "#42a5f5", end: "#1e88e5" },
@@ -10,6 +11,10 @@ const PROFILES = [
 ];
 
 export default function RoleSelect() {
+  usePageMeta({
+    description: "Esha Bajaj is a software engineer and product builder studying AI/ML at IIT Patna and the PW Institute of Innovation. Explore her projects, product case studies and writing.",
+    path: "/",
+  });
   const [hoveringPlus, setHoveringPlus] = useState(false);
   const navigate = useNavigate();
 
@@ -34,7 +39,8 @@ export default function RoleSelect() {
       </div>
 
       <div className="role-select__heading" onDoubleClick={handleTitleDoubleClick}>
-        <h1>Who&apos;s watching?</h1>
+        <h1 className="sr-only">Esha Bajaj, Software Engineer &amp; Product Builder</h1>
+        <h2 className="role-select__title">Who&apos;s watching?</h2>
         <p className="role-select__tagline">(because I have personalities)</p>
       </div>
 

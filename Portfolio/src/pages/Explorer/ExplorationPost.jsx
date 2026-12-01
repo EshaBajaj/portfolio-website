@@ -7,6 +7,9 @@ import MarkdownArticle from "../../components/Reader/MarkdownArticle";
 import FloatingToc from "../../components/Reader/FloatingToc";
 import PostExtras from "../../components/Reader/PostExtras";
 import { extractHeadings } from "../../components/Reader/headings";
+import BackButton from "../../components/Reader/BackButton";
+import { articleJsonLd, snippet, usePageMeta } from "../../lib/seo";
+import { postTime } from "../../lib/portfolioMappers";
 import "./CaseFile.css";
 
 export default function ExplorationPost() {
@@ -20,13 +23,26 @@ export default function ExplorationPost() {
   const prev = index > 0 ? cases[index - 1] : null;
   const next = index >= 0 && index < cases.length - 1 ? cases[index + 1] : null;
 
+  const description = item ? snippet(item.summary || item.content) : "";
+  const path = `/explorer/${slug}`;
+  const image = item?.coverImage ? resolveMediaUrl(item.coverImage) : undefined;
+  usePageMeta({
+    title: item?.title || (dataReady ? "Case study not found" : "Product Case Studies"),
+    description,
+    path,
+    image,
+    type: "article",
+    noindex: dataReady && !item,
+    jsonLd: item && articleJsonLd({ title: item.title, description, path, image, published: postTime(item) || undefined, type: "Article" }),
+  });
+
   const headings = useMemo(() => extractHeadings(item?.content), [item?.content]);
   const caseNo = String((index >= 0 ? index : 0) + 1).padStart(2, "0");
 
   return (
     <div className="case-page">
       <header className="case-page__nav">
-        <Link to="/explorer" className="case-page__back">
+        <Link to="/explorer" state={{ restoreScroll: true }} className="case-page__back">
           ← Back to the board
         </Link>
       </header>
@@ -36,6 +52,7 @@ export default function ExplorationPost() {
 
       {item && (
         <>
+          <BackButton to="/explorer" label="All case studies" />
           {item.showToc !== false && <FloatingToc headings={headings} tone="red" />}
 
           <article className="case-file">

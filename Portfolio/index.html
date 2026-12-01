@@ -2,57 +2,181 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Search: per-page titles/descriptions are updated by usePageMeta (src/lib/seo.js). -->
+    <title>Esha Bajaj | Software Engineer &amp; Product Builder</title>
+    <meta name="description" content="Esha Bajaj is a software engineer and product builder studying AI/ML at IIT Patna and the PW Institute of Innovation. Projects, product case studies and writing." />
+    <meta name="author" content="Esha Bajaj" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://eshabajaj.vercel.app/" />
+
+    <!-- Link previews (LinkedIn, WhatsApp, X, Slack) -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Esha Bajaj" />
+    <meta property="og:title" content="Esha Bajaj | Software Engineer &amp; Product Builder" />
+    <meta property="og:description" content="Projects, product case studies and writing by Esha Bajaj, AI/ML at IIT Patna and PW Institute of Innovation." />
+    <meta property="og:url" content="https://eshabajaj.vercel.app/" />
+    <meta property="og:image" content="https://eshabajaj.vercel.app/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Esha Bajaj, Software Engineer and Product Builder" />
+    <meta property="profile:first_name" content="Esha" />
+    <meta property="profile:last_name" content="Bajaj" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Esha Bajaj | Software Engineer &amp; Product Builder" />
+    <meta name="twitter:description" content="Projects, product case studies and writing by Esha Bajaj." />
+    <meta name="twitter:image" content="https://eshabajaj.vercel.app/og-image.jpg" />
+
+    <!-- Tells Google who this site is about (name searches, knowledge panel). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://eshabajaj.vercel.app/#person",
+            "name": "Esha Bajaj",
+            "url": "https://eshabajaj.vercel.app/",
+            "image": "https://eshabajaj.vercel.app/og-image.jpg",
+            "jobTitle": "Software Engineer & Product Builder",
+            "description": "Software engineer and product builder studying AI/ML at IIT Patna and the PW Institute of Innovation.",
+            "alumniOf": [
+              { "@type": "CollegeOrUniversity", "name": "Indian Institute of Technology Patna" },
+              { "@type": "EducationalOrganization", "name": "PW Institute of Innovation" }
+            ],
+            "knowsAbout": ["Full-stack web development", "React", "Node.js", "Product management", "Generative AI", "Machine learning"],
+            "sameAs": ["https://github.com/eshabajaj"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://eshabajaj.vercel.app/#website",
+            "name": "Esha Bajaj",
+            "alternateName": "Esha Bajaj Portfolio",
+            "url": "https://eshabajaj.vercel.app/",
+            "publisher": { "@id": "https://eshabajaj.vercel.app/#person" }
+          }
+        ]
+      }
+    </script>
+
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#efeee4" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Combo&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Libertinus+Keyboard&display=swap" rel="stylesheet">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Happy+Monkey&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Goldman:wght@400;700&family=Shadows+Into+Light&display=swap" rel="stylesheet">
-    <link rel="preload" as="image" href="/logo-splash.png" fetchpriority="high" />
+
+    <link rel="preload" as="image" href="/logo-splash.webp" type="image/webp" fetchpriority="high" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Combo&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Goldman:wght@400;700&family=Happy+Monkey&family=Libertinus+Keyboard&family=Shadows+Into+Light&display=swap" rel="stylesheet" />
+
     <style>
-      /* Splash: painted straight from the HTML, before the app's code loads. */
+      /* Splash: painted straight from the HTML, before the app's code loads (see src/lib/splash.js). */
       #splash {
         position: fixed;
         inset: 0;
         z-index: 10000;
         display: grid;
         place-items: center;
+        align-content: center;
+        gap: 22px;
         background: #efeee4;
-        transition: opacity 500ms ease;
+        transition: opacity 600ms ease, visibility 0s linear 600ms;
       }
-      #splash img {
-        width: min(44vw, 220px);
-        height: auto;
+      .splash__mark {
+        position: relative;
+        width: min(44vw, 200px);
         aspect-ratio: 1;
+        animation: splash-in 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+      }
+      .splash__mark img {
+        position: absolute;
+        inset: 10px;
+        width: calc(100% - 20px);
+        height: calc(100% - 20px);
         border-radius: 50%;
-        box-shadow: 0 0 0 4px #efeee4, 0 0 0 5px #1a1a1a;
-        animation: splash-in 600ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+        animation: splash-breathe 2.4s ease-in-out 700ms infinite;
+      }
+      /* A ring that draws itself around the logo while the site loads. */
+      .splash__ring {
+        position: absolute;
+        inset: 0;
+        transform: rotate(-90deg);
+      }
+      .splash__ring circle {
+        fill: none;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .splash__ring .track { stroke: rgba(26, 26, 26, 0.12); }
+      .splash__ring .progress {
+        stroke: #1a1a1a;
+        stroke-linecap: round;
+        stroke-dasharray: 302;
+        stroke-dashoffset: 302;
+        animation: splash-ring 2.4s cubic-bezier(0.45, 0, 0.2, 1) 200ms forwards;
+      }
+      .splash__name {
+        margin: 0;
+        font: 500 13px/1 "DM Sans", system-ui, sans-serif;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        color: #1a1a1a;
+        opacity: 0;
+        animation: splash-fade 600ms ease 500ms forwards;
       }
       #splash.is-hidden {
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
       }
-      @keyframes splash-in {
-        from { opacity: 0; transform: scale(0.94); }
-        to { opacity: 1; transform: scale(1); }
-      }
+      #splash.is-hidden .splash__mark { transform: scale(1.04); transition: transform 600ms ease; }
+      @keyframes splash-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+      @keyframes splash-breathe { 50% { transform: scale(1.025); } }
+      @keyframes splash-ring { to { stroke-dashoffset: 0; } }
+      @keyframes splash-fade { to { opacity: 0.75; } }
       @media (prefers-reduced-motion: reduce) {
-        #splash img { animation: none; }
+        .splash__mark, .splash__mark img, .splash__name { animation: none; opacity: 1; }
+        .splash__ring .progress { animation: none; stroke-dashoffset: 0; }
         #splash { transition-duration: 200ms; }
       }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
     </style>
-    <title>Esha Bajaj</title>
   </head>
   <body>
-    <div id="splash" aria-hidden="true">
-      <img src="/logo-splash.png" alt="" width="220" height="220" />
+    <div id="splash" role="status" aria-label="Loading Esha Bajaj's portfolio">
+      <div class="splash__mark">
+        <svg class="splash__ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="track" cx="50" cy="50" r="48" />
+          <circle class="progress" cx="50" cy="50" r="48" pathLength="302" />
+        </svg>
+        <img src="/logo-splash.webp" alt="" width="200" height="200" />
+      </div>
+      <p class="splash__name">Esha Bajaj</p>
     </div>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width: 680px; margin: 64px auto; padding: 0 20px; font-family: system-ui, sans-serif; line-height: 1.6;">
+        <h1>Esha Bajaj</h1>
+        <p>Software engineer and product builder studying AI/ML at IIT Patna and the PW Institute of Innovation, Bangalore. I build full-stack web applications, explore systems tooling, and write about products and engineering.</p>
+        <ul>
+          <li><a href="/recruiter">Projects, skills and résumé</a></li>
+          <li><a href="/explorer">Product case studies</a></li>
+          <li><a href="/writer">Writing</a></li>
+          <li><a href="https://github.com/eshabajaj">GitHub</a></li>
+        </ul>
+        <style>#splash { display: none; }</style>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

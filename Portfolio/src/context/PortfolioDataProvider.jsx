@@ -103,8 +103,13 @@ export function PortfolioDataProvider({ children }) {
     try {
       const result = await getPortfolioData();
       setNeedsInitialization(!result.initialized);
-      if (result.initialized) {
-        const shared = normalizePortfolioData(result.data);
+      // A brand-new store has no data yet: start from the published snapshot rather than
+      // the built-in defaults, so the first admin save carries the current content over.
+      const source = result.initialized
+        ? result.data
+        : await getPortfolioSnapshot().then((snapshot) => snapshot.data, () => null);
+      if (source) {
+        const shared = normalizePortfolioData(source);
         dataRef.current = shared;
         setData(shared);
         dirtyRef.current = false;

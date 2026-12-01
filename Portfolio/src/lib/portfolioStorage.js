@@ -24,7 +24,7 @@ export const DEFAULT_PROJECTS = [
     tags: ["React", "Node.js", "Supabase", "REST API", "Tailwind"],
     href: "https://portal-app-azure.vercel.app/",
     github: "https://github.com/eshabajaj/placement-portal",
-    image: "/projects/1.png",
+    image: "/projects/1.webp",
     architecture: {
       overview:
         "Designed with a modern decoupled SPA frontend communicating with Supabase PostgreSQL and Node.js REST services.",
@@ -53,7 +53,7 @@ export const DEFAULT_PROJECTS = [
     tags: ["JavaScript", "Data Structures", "Vite", "Canvas API", "Algorithms"],
     href: "https://memory-visualizer01.vercel.app/",
     github: "https://github.com/eshabajaj/memory-visualizer",
-    image: "/projects/4.png",
+    image: "/projects/4.webp",
     architecture: {
       overview:
         "A client-side algorithmic engine built on HTML5 Canvas to model dynamic memory reference pointers and garbage collection cycles.",
@@ -80,7 +80,7 @@ export const DEFAULT_PROJECTS = [
     tags: ["JavaScript", "HTML5", "CSS3", "Git", "Open Source"],
     href: "https://saismrutiranjan18.github.io/Tiffin_Fusion/",
     github: "https://github.com/saismrutiranjan18/Tiffin_Fusion",
-    image: "/projects/2.png",
+    image: "/projects/2.webp",
     architecture: {
       overview:
         "Modular frontend web app built with vanilla web technologies, optimized for fast mobile rendering and high accessibility scores.",
@@ -104,7 +104,7 @@ export const DEFAULT_PROJECTS = [
     tags: ["React", "CSS Modules", "JavaScript", "Responsive Design"],
     href: "https://luminous-manatee-4962a0.netlify.app/",
     github: "https://github.com/eshabajaj/eduport",
-    image: "/projects/3.png",
+    image: "/projects/3.webp",
   },
 ];
 

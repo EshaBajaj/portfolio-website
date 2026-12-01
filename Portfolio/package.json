@@ -10,6 +10,7 @@
     "dev": "vite",
     "dev:api": "node server/index.js",
     "snapshot": "node scripts/export-snapshot.js",
+    "migrate:blob": "node scripts/migrate-to-blob.js",
     "migrate:supabase": "node scripts/migrate-supabase.js",
     "build": "vite build",
     "lint": "eslint .",
@@ -17,6 +18,7 @@
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
+    "@vercel/blob": "^2.9.0",
     "gsap": "^3.12.5",
     "motion": "^12.38.0",
     "react": "^19.2.0",

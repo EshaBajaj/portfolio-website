@@ -121,7 +121,7 @@ export function threadFor(item) {
 }
 
 /** Timestamp for ordering posts: publishedAt, else a "Sep 2026"-style date, else 0. */
-function postTime(item) {
+export function postTime(item) {
   for (const value of [item.publishedAt, item.date]) {
     if (!value) continue;
     const t = Date.parse(/^\d{4}-\d{2}/.test(value) ? value : `1 ${value}`);

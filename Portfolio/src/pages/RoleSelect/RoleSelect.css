@@ -51,7 +51,7 @@
   user-select: none;
 }
 
-.role-select h1 {
+.role-select .role-select__title {
   font-size: clamp(2rem, 5vw, 3.5rem);
   font-weight: 400;
   margin: 0;

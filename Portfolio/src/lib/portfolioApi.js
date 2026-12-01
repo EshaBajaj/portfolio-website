@@ -21,7 +21,7 @@ async function request(path, options = {}) {
   } catch {
     // A static host (e.g. Vercel) answers /api/* with the site's HTML page.
     throw Object.assign(
-      new Error("The portfolio API isn't running on this site, so changes can't be saved here. Edit locally, run `npm run snapshot`, and push."),
+      new Error("The portfolio API isn't available right now, so changes can't be saved. Check the deployment's functions and Blob store."),
       { status: response.status, apiMissing: true }
     );
   }
@@ -60,9 +60,10 @@ export function savePortfolioData(data, version) {
 
 export function resolveMediaUrl(url) {
   if (url?.startsWith("/media/")) return `${API_BASE_URL}${url}`;
-  // Older saved data points at dev-only source paths; those images now ship in public/projects/.
-  const legacy = url?.match(/^\/src\/assets\/images\/(\d+\.png)$/);
-  return legacy ? `/projects/${legacy[1]}` : url;
+  // Older saved data points at dev-only source paths or the old PNGs; the images now ship
+  // as WebP in public/projects/.
+  const legacy = url?.match(/^\/(?:src\/assets\/images|projects)\/(\d+)\.png$/);
+  return legacy ? `/projects/${legacy[1]}.webp` : url;
 }
 
 export async function importSupabaseImage(url) {

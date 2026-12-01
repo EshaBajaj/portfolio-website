@@ -7,8 +7,10 @@ import ArticlesTab from "./tabs/ArticlesTab";
 import ExplorationsTab from "./tabs/ExplorationsTab";
 import ProfileTab from "./tabs/ProfileTab";
 import "./Admin.css";
+import { usePageMeta } from "../../lib/seo";
 
 export default function AdminLayout() {
+  usePageMeta({ title: "Admin", path: "/admin", noindex: true });
   const [activeTab, setActiveTab] = useState("projects");
   const [authenticated, setAuthenticated] = useState(false);
   const [logoutError, setLogoutError] = useState("");

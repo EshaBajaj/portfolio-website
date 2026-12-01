@@ -93,3 +93,8 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 }
+
+/* Placeholder while a section's code loads (keeps the footer from jumping up). */
+.route-loading {
+  min-height: 100vh;
+}

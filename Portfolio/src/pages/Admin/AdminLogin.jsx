@@ -2,8 +2,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginAdmin } from "../../lib/portfolioApi";
 import "./Admin.css";
+import { usePageMeta } from "../../lib/seo";
 
 export default function AdminLogin() {
+  usePageMeta({ title: "Admin sign in", path: "/admin/login", noindex: true });
   const [passcode, setPasscode] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
