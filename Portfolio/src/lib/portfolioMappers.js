@@ -83,11 +83,46 @@ export function makeSlug(title, existing = []) {
   return slug;
 }
 
+export function normalizeExperience(row) {
+  return {
+    id: String(row.id),
+    role: row.role || "",
+    company: row.company || "",
+    period: row.period || "",
+    location: row.location || "",
+    description: row.description || "",
+    highlights: asList(row.highlights).map(String).filter((h) => h.trim()),
+  };
+}
+
+export const PHOTO_PAGES = [
+  { value: "recruiter", label: "Recruiter page" },
+  { value: "writer", label: "Writer page" },
+  { value: "explorer", label: "Explorer page" },
+];
+
+export function normalizePhoto(row) {
+  return {
+    id: String(row.id),
+    page: PHOTO_PAGES.some((p) => p.value === row.page) ? row.page : "recruiter",
+    url: row.url || "",
+    caption: row.caption || "",
+    alt: row.alt || "",
+    // Optional display size in px (empty = the gallery's normal size) and crop/fit choice.
+    width: Number(row.width) > 0 ? Math.round(Number(row.width)) : null,
+    height: Number(row.height) > 0 ? Math.round(Number(row.height)) : null,
+    fit: row.fit === "contain" || row.fit === "cover" ? row.fit : null,
+  };
+}
+
 export function normalizePortfolioData(data) {
   return {
     ...data,
     articles: (data.articles || []).map(normalizeArticle),
     explorations: (data.explorations || []).map(normalizeExploration),
+    // Older saved data has no experience or photos yet.
+    experience: (Array.isArray(data.experience) ? data.experience : []).map(normalizeExperience),
+    photos: (Array.isArray(data.photos) ? data.photos : []).map(normalizePhoto).filter((p) => p.url),
   };
 }
 

@@ -64,9 +64,10 @@
   right: 0;
   bottom: -8%;
   z-index: 4;
-  height: 125%;
-  width: auto;
-  object-fit: contain;
+  height: var(--img-h, 125%);
+  width: var(--img-w, auto);
+  max-width: 100%;
+  object-fit: var(--img-fit, contain);
   pointer-events: none;
 }
 
@@ -81,7 +82,7 @@
   }
 
   .pt-hero__girl {
-    height: 105%;
+    height: var(--img-h, 105%);
     bottom: 0;
   }
 }

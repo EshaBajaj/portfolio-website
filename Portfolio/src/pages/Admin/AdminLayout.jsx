@@ -6,6 +6,8 @@ import ProjectsTab from "./tabs/ProjectsTab";
 import ArticlesTab from "./tabs/ArticlesTab";
 import ExplorationsTab from "./tabs/ExplorationsTab";
 import ProfileTab from "./tabs/ProfileTab";
+import ExperienceTab from "./tabs/ExperienceTab";
+import PhotosTab from "./tabs/PhotosTab";
 import "./Admin.css";
 import { usePageMeta } from "../../lib/seo";
 
@@ -153,6 +155,20 @@ export default function AdminLayout() {
             >
               Profile & Education
             </button>
+            <button
+              type="button"
+              className={`admin-nav-item ${activeTab === "experience" ? "is-active" : ""}`}
+              onClick={() => setActiveTab("experience")}
+            >
+              Experience
+            </button>
+            <button
+              type="button"
+              className={`admin-nav-item ${activeTab === "photos" ? "is-active" : ""}`}
+              onClick={() => setActiveTab("photos")}
+            >
+              Photos
+            </button>
           </nav>
         </aside>
 
@@ -162,6 +178,8 @@ export default function AdminLayout() {
           {activeTab === "articles" && <ArticlesTab />}
           {activeTab === "explorations" && <ExplorationsTab />}
           {activeTab === "profile" && <ProfileTab />}
+          {activeTab === "experience" && <ExperienceTab />}
+          {activeTab === "photos" && <PhotosTab />}
         </main>
       </div>
     </div>

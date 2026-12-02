@@ -8,7 +8,9 @@ import process from "node:process";
 import {
   DEFAULT_ARTICLES,
   DEFAULT_EDUCATION,
+  DEFAULT_EXPERIENCE,
   DEFAULT_EXPLORATIONS,
+  DEFAULT_PHOTOS,
   DEFAULT_PROFILE,
   DEFAULT_PROJECTS,
 } from "../src/lib/portfolioStorage.js";
@@ -66,6 +68,8 @@ const defaultData = {
   profile: DEFAULT_PROFILE,
   education: DEFAULT_EDUCATION,
   explorations: DEFAULT_EXPLORATIONS,
+  experience: DEFAULT_EXPERIENCE,
+  photos: DEFAULT_PHOTOS,
 };
 
 database.prepare(`
@@ -202,6 +206,8 @@ function validateData(payload) {
   const collections = ["projects", "articles", "education", "explorations"];
   return payload && typeof payload === "object" &&
     collections.every((key) => Array.isArray(payload[key])) &&
+    // Added later, so older data may not have them; when present they must be lists.
+    ["experience", "photos"].every((key) => payload[key] === undefined || Array.isArray(payload[key])) &&
     payload.profile && typeof payload.profile === "object" &&
     !Array.isArray(payload.profile);
 }

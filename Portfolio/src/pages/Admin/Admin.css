@@ -772,3 +772,81 @@
   display: block;
   margin-bottom: 1rem;
 }
+
+/* —— Photos —— */
+.admin-photo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.admin-photo-item {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 1rem;
+  align-items: start;
+  padding: 0.85rem 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+.admin-photo-item__thumb {
+  width: 140px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #f1f5f9;
+}
+.admin-photo-preview {
+  height: 64px;
+  width: auto;
+  border-radius: 4px;
+  object-fit: cover;
+}
+@media (max-width: 640px) {
+  .admin-photo-item { grid-template-columns: 1fr; }
+}
+.admin-photo-item__thumb--contain {
+  object-fit: contain;
+}
+.admin-page-photos + .admin-page-photos {
+  margin-top: 1.25rem;
+}
+.admin-page-photos .admin-edu-add__title {
+  margin-bottom: 0.5rem;
+}
+
+/* —— Photo size fields —— */
+.admin-size-fields {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  display: grid;
+  gap: 0.5rem;
+}
+.admin-size-fields legend {
+  padding: 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+.admin-size-fields__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+.admin-size-fields__row .admin-form-group {
+  margin: 0;
+}
+.admin-size-fields__row input[type="number"] {
+  width: 7.5rem;
+}
+.admin-size-fields__x {
+  padding-bottom: 0.6rem;
+  color: #64748b;
+}
+.admin-size-fields__reset {
+  margin-bottom: 0.15rem;
+}

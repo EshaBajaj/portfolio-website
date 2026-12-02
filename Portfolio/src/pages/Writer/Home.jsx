@@ -3,10 +3,8 @@ import { Link } from "react-router-dom";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
 import { sortNewestFirst } from "../../lib/portfolioMappers";
 import BlogTileGrid from "./components/BlogTileGrid";
-import birdImg from "./assets/flying-bird.png";
-import writerImg from "../../assets/images/writer.webp";
-import peepalFarmsImg from "../../assets/images/peepalFarms.png";
-import sheriyansImg from "../../assets/images/sheriyans.png";
+import PhotoGallery from "../../components/PhotoGallery";
+import { resolvePageImage } from "../../lib/pageImages";
 import "./Writer.css";
 import { usePageMeta } from "../../lib/seo";
 
@@ -17,13 +15,15 @@ const PROMISE_CARDS = [
 ];
 
 const JOURNEY = [
-  { year: "2023", script: "Volunteered Writing", text: "Began sharing ideas and stories for a Youtube Channel (Peepal FArm Toons)", side: "right", image: peepalFarmsImg, imageAlt: "Peepal Farm Toons" },
-  { year: "2025", script: "Content Writer and Strategist", text: "Worked in a startup Vertical generating content for customer acquisition and retention(Sheriyans Coding School)", side: "left", image: sheriyansImg, imageAlt: "Sheriyans Coding School" },
-  { year: "2026", script: "building this space", text: "Building this personal project ,giving creative Freedom to the Writer in me ", side: "right", image: birdImg, imageAlt: "" },
+  { year: "2023", script: "Volunteered Writing", text: "Began sharing ideas and stories for a Youtube Channel (Peepal FArm Toons)", side: "right", imageSlot: "writerJourney1", logo: true },
+  { year: "2025", script: "Content Writer and Strategist", text: "Worked in a startup Vertical generating content for customer acquisition and retention(Sheriyans Coding School)", side: "left", imageSlot: "writerJourney2", logo: true },
+  { year: "2026", script: "building this space", text: "Building this personal project ,giving creative Freedom to the Writer in me ", side: "right", imageSlot: "writerJourney3" },
 ];
 
 export default function Home() {
-  const { articles, dataReady } = usePortfolioData();
+  const { articles, dataReady, photos = [], profile } = usePortfolioData();
+  const heroPhoto = resolvePageImage(profile, "writerHero");
+  const hasPhotos = photos.some((p) => p.page === "writer");
   usePageMeta({
     title: "Writing",
     description: "Essays and notes by Esha Bajaj on building products, engineering, AI and what she learns along the way.",
@@ -66,8 +66,8 @@ export default function Home() {
       <section className="writer-section writer-hero" id="about">
         <div className="writer-hero__visual">
           <div className="writer-hero__scallop" aria-hidden="true" />
-          <div className="writer-hero__photo-frame">
-            <img src={writerImg} alt="Esha Bajaj" className="writer-hero__photo" />
+          <div className="writer-hero__photo-frame" style={heroPhoto.style}>
+            <img src={heroPhoto.src} alt={heroPhoto.alt} className="writer-hero__photo" />
           </div>
           <p className="writer-hero__script">SECRET! I don&apos;t ask ChatGPT to write</p>
         </div>
@@ -148,7 +148,9 @@ export default function Home() {
           My JOURNEY <span className="writer-journey__script">(so far)</span>
         </h2>
         <div className="writer-journey__timeline">
-          {JOURNEY.map((item) => (
+          {JOURNEY.map((item) => {
+            const image = resolvePageImage(profile, item.imageSlot);
+            return (
             <article
               key={item.year}
               className={`writer-journey__entry writer-journey__entry--${item.side}`}
@@ -160,15 +162,27 @@ export default function Home() {
               </div>
               <div className="writer-journey__media">
                 <img
-                  src={item.image}
-                  alt={item.imageAlt}
-                  className={`writer-journey__thumb ${item.year !== "2026" ? "writer-journey__thumb--logo" : ""}`}
+                  src={image.src}
+                  alt={image.alt}
+                  style={image.style}
+                  className={`writer-journey__thumb ${item.logo ? "writer-journey__thumb--logo" : ""}`}
                 />
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       </section>
+
+      {hasPhotos && (
+        <section className="writer-section writer-photos" id="photos">
+          <div className="section-header centered">
+            <span className="section-label">SNAPSHOTS</span>
+            <h2 className="section-title">Moments along the way</h2>
+          </div>
+          <PhotoGallery page="writer" className="writer-gallery" />
+        </section>
+      )}
 
       <footer className="writer-footer">
         <Link to="/" className="writer-footer__back">

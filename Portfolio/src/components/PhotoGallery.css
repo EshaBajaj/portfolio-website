@@ -1,0 +1,55 @@
+/* Gallery of admin-added photos. Colours come from the host page via `color`/`--gallery-*`.
+   Each photo may carry a size chosen in admin: --img-w / --img-h (px) and --img-fit. */
+.photo-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.photo-gallery__item {
+  flex: 1 1 260px;
+  max-width: 420px;
+  margin: 0;
+}
+
+.photo-gallery--single .photo-gallery__item {
+  max-width: 640px;
+}
+
+/* A photo with a chosen width keeps exactly that width (never wider than the screen). */
+.photo-gallery__item--sized,
+.photo-gallery--single .photo-gallery__item--sized {
+  flex: 0 0 auto;
+  width: min(var(--img-w), 100%);
+  max-width: none;
+}
+
+.photo-gallery__item img {
+  display: block;
+  width: 100%;
+  height: var(--img-h, auto);
+  aspect-ratio: var(--img-ratio, 4 / 3);
+  object-fit: var(--img-fit, cover);
+  border-radius: var(--gallery-radius, 6px);
+  border: 1px solid var(--gallery-line, rgba(0, 0, 0, 0.1));
+  background: var(--gallery-placeholder, rgba(0, 0, 0, 0.04));
+}
+
+.photo-gallery__item figcaption {
+  margin-top: 8px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  opacity: 0.75;
+}
+
+@media (max-width: 520px) {
+  .photo-gallery {
+    gap: 16px;
+  }
+
+  .photo-gallery__item:not(.photo-gallery__item--sized) {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+}

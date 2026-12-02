@@ -173,6 +173,14 @@ export const DEFAULT_EDUCATION = [
   },
 ];
 
+// Work experience shown on the Recruiter page (newest first). Added from admin.
+// Shape: { id, role, company, period, location, description, highlights: string[] }
+export const DEFAULT_EXPERIENCE = [];
+
+// Extra photos added from admin, shown in a gallery on the page they're assigned to.
+// Shape: { id, page: "recruiter" | "writer" | "explorer", url, caption, alt }
+export const DEFAULT_PHOTOS = [];
+
 export const DEFAULT_EXPLORATIONS = [
   {
     id: "exp_1",

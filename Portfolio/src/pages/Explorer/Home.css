@@ -979,3 +979,9 @@
     gap: 1rem;
   }
 }
+
+/* —— Photos added in admin —— */
+.explorer-photos {
+  margin-top: 3rem;
+  padding-bottom: 4rem;
+}

@@ -11,6 +11,9 @@
   min-height: 100vh;
   background: var(--rc-bg);
   color: var(--rc-ink);
+  /* Nothing may make the page wider than the screen (no sideways panning on phones).
+     clip, not hidden: hidden would turn .rc into a scroll box and break the sticky nav. */
+  overflow-x: clip;
   font-family: "DM Sans", system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.6;
@@ -168,7 +171,8 @@
 /* —— Hero —— */
 .rc-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  /* --img-w / --img-h / --img-fit: photo size chosen in admin (Photos → Page photos). */
+  grid-template-columns: minmax(0, 1fr) min(var(--img-w, 300px), 50%);
   gap: 64px;
   align-items: center;
   padding-top: 80px;
@@ -237,8 +241,9 @@
 .rc-hero__photo img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
+  height: var(--img-h, auto);
+  aspect-ratio: var(--img-ratio, 4 / 5);
+  object-fit: var(--img-fit, cover);
   border-radius: 6px;
 }
 
@@ -476,7 +481,7 @@
   list-style: none;
 }
 
-.rc-edu li {
+.rc-edu > li {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
   gap: 24px;
@@ -484,11 +489,11 @@
   border-bottom: 1px solid var(--rc-line);
 }
 
-.rc-edu li:first-child {
+.rc-edu > li:first-child {
   padding-top: 0;
 }
 
-.rc-edu li:last-child {
+.rc-edu > li:last-child {
   border-bottom: 0;
 }
 
@@ -511,6 +516,29 @@
   margin: 6px 0 0;
   color: var(--rc-muted);
   font-size: 0.92rem;
+}
+
+/* —— Experience (shares the education timeline layout) —— */
+.rc-exp__location {
+  color: var(--rc-muted);
+}
+
+.rc-exp__highlights {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--rc-muted);
+  font-size: 0.92rem;
+}
+
+.rc-exp__highlights li + li {
+  margin-top: 4px;
+}
+
+/* —— Photos added in admin —— */
+.rc-gallery {
+  --gallery-line: var(--rc-line);
+  --gallery-placeholder: var(--rc-surface);
+  color: var(--rc-muted);
 }
 
 /* —— Contact —— */
@@ -638,7 +666,7 @@
 /* —— Responsive —— */
 @media (max-width: 900px) {
   .rc-hero {
-    grid-template-columns: minmax(0, 1fr) 220px;
+    grid-template-columns: minmax(0, 1fr) min(var(--img-w, 220px), 45%);
     gap: 40px;
   }
 
@@ -722,7 +750,7 @@
 
   .rc-hero__photo {
     order: -1;
-    max-width: 200px;
+    max-width: min(var(--img-w, 200px), 100%);
   }
 
   .rc-projects {
@@ -734,7 +762,7 @@
   }
 
   .rc-facts div,
-  .rc-edu li {
+  .rc-edu > li {
     grid-template-columns: 1fr;
     gap: 2px;
   }
@@ -975,6 +1003,12 @@
 
   .rc-hero__photo figcaption {
     left: 10px;
+  }
+
+  /* The dot grid bleeds 40px past the hero on wide screens; on phones the section only has
+     16px of padding, so stop it at the screen edge instead of widening the page. */
+  .rc-hero::before {
+    inset: 16px -16px -24px;
   }
 
   .rc-stats {

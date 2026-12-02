@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { submitContactForm } from "../../lib/submitContactForm";
 import { resolveMediaUrl } from "../../lib/portfolioApi";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
-import recruiterPhoto from "../../assets/images/recruiter-photo.webp";
+import PhotoGallery from "../../components/PhotoGallery";
+import { resolvePageImage } from "../../lib/pageImages";
 import "./Recruiter.css";
 import { usePageMeta } from "../../lib/seo";
 
@@ -112,7 +113,9 @@ function ProjectEntry({ project, index }) {
 }
 
 export default function RecruiterHome() {
-  const { projects = [], profile = {}, education = [] } = usePortfolioData();
+  const { projects = [], profile = {}, education = [], experience = [], photos = [] } = usePortfolioData();
+  const hasPhotos = photos.some((p) => p.page === "recruiter");
+  const heroPhoto = resolvePageImage(profile, "recruiterHero");
   usePageMeta({
     title: "Projects, Skills & Résumé",
     description: "Esha Bajaj's engineering portfolio: full-stack projects, toolkit, education at IIT Patna and PW Institute of Innovation, and résumé. Open to internships and full-time roles.",
@@ -175,6 +178,7 @@ export default function RecruiterHome() {
             <span />
           </button>
           <nav className={`rc-nav__links ${menuOpen ? "is-open" : ""}`} aria-label="Sections">
+            {experience.length > 0 && <a href="#experience" onClick={closeMenu}>Experience</a>}
             <a href="#work" onClick={closeMenu}>Work</a>
             <a href="#toolkit" onClick={closeMenu}>Toolkit</a>
             <a href="#education" onClick={closeMenu}>Education</a>
@@ -187,7 +191,7 @@ export default function RecruiterHome() {
       </header>
 
       <main>
-        <section className="rc-section rc-hero" id="about">
+        <section className="rc-section rc-hero" id="about" style={heroPhoto.style}>
           <div className="rc-hero__text">
             <p className="rc-status">
               <span className="rc-status__dot" aria-hidden="true" />
@@ -234,8 +238,8 @@ export default function RecruiterHome() {
           </div>
 
           <figure className="rc-hero__photo">
-            <img src={recruiterPhoto} alt="Esha Bajaj speaking at PW Institute of Innovation" />
-            <figcaption>On stage at PW Institute of Innovation</figcaption>
+            <img src={heroPhoto.src} alt={heroPhoto.alt} />
+            {heroPhoto.caption && <figcaption>{heroPhoto.caption}</figcaption>}
           </figure>
         </section>
 
@@ -257,6 +261,36 @@ export default function RecruiterHome() {
             <span>technologies across projects</span>
           </div>
         </section>
+
+        {experience.length > 0 && (
+          <section className="rc-section" id="experience">
+            <div className="rc-section__head">
+              <h2>Experience</h2>
+            </div>
+            <ol className="rc-edu rc-exp">
+              {experience.map((x) => (
+                <li key={x.id}>
+                  <p className="rc-meta rc-edu__year">{x.period}</p>
+                  <div>
+                    <h3>{x.role}</h3>
+                    <p className="rc-edu__degree">
+                      {x.company}
+                      {x.location && <span className="rc-exp__location"> · {x.location}</span>}
+                    </p>
+                    {x.description && <p className="rc-edu__desc">{x.description}</p>}
+                    {x.highlights.length > 0 && (
+                      <ul className="rc-exp__highlights">
+                        {x.highlights.map((h) => (
+                          <li key={h}>{h}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         <section className="rc-section" id="work">
           <div className="rc-section__head">
@@ -312,6 +346,15 @@ export default function RecruiterHome() {
             ))}
           </ol>
         </section>
+
+        {hasPhotos && (
+          <section className="rc-section" id="photos">
+            <div className="rc-section__head">
+              <h2>Beyond the code</h2>
+            </div>
+            <PhotoGallery page="recruiter" className="rc-gallery" />
+          </section>
+        )}
 
         <section className="rc-section rc-contact" id="contact">
           <div className="rc-contact__intro">

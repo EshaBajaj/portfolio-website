@@ -1,7 +1,9 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { usePortfolioData } from "../../../context/PortfolioDataContext";
 import { resolveMediaUrl } from "../../../lib/portfolioApi";
 import { uploadMedia } from "../components/uploadMedia";
+import { SaveMessage } from "../components/SaveStatus";
+import { useSaveStatus } from "../components/useSaveStatus";
 
 const DEFAULT_GITHUB = "https://github.com/eshabajaj";
 
@@ -15,35 +17,6 @@ function isValidLink(value) {
   } catch {
     return false;
   }
-}
-
-/** Tracks one form's save so the button and message reflect what really happened. */
-function useSaveStatus() {
-  const [status, setStatus] = useState({ state: "idle", message: "" });
-  const timer = useRef(0);
-
-  const run = async (save) => {
-    clearTimeout(timer.current);
-    setStatus({ state: "saving", message: "Saving…" });
-    const ok = await save();
-    if (ok) {
-      setStatus({ state: "saved", message: "Saved. It's live on the site now." });
-      timer.current = setTimeout(() => setStatus({ state: "idle", message: "" }), 4000);
-    } else {
-      setStatus({ state: "error", message: "Not saved. See the message at the top of the page, then try again." });
-    }
-    return ok;
-  };
-  return [status, run];
-}
-
-function SaveMessage({ status }) {
-  if (status.state === "idle") return null;
-  return (
-    <p className={`admin-save-msg admin-save-msg--${status.state}`} role={status.state === "error" ? "alert" : "status"}>
-      {status.message}
-    </p>
-  );
 }
 
 function ProfileCard() {

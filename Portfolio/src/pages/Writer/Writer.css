@@ -25,6 +25,8 @@
 
 .writer-page {
   min-height: 100vh;
+  /* Nothing may make the page wider than the screen (no sideways panning on phones). */
+  overflow-x: clip;
   background: var(--writer-cream);
   color: var(--writer-ink);
   font-family: "DM Sans", system-ui, sans-serif;
@@ -122,7 +124,8 @@
 
 .writer-hero__scallop {
   position: absolute;
-  width: min(100%, 380px);
+  /* Under 100% so the corners of the rotated shape stay on screen on narrow phones. */
+  width: min(92%, 380px);
   aspect-ratio: 1;
   background: var(--writer-scallop);
   border-radius: 42% 58% 52% 48% / 48% 42% 58% 52%;
@@ -133,8 +136,9 @@
 .writer-hero__photo-frame {
   position: relative;
   z-index: 1;
-  width: min(100%, 300px);
-  aspect-ratio: 4 / 5;
+  width: min(100%, var(--img-w, 300px));
+  height: var(--img-h, auto);
+  aspect-ratio: var(--img-ratio, 4 / 5);
   background: #fff;
   border: 3px solid var(--writer-border);
   border-radius: 12px;
@@ -148,7 +152,7 @@
 .writer-hero__photo {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: var(--img-fit, cover);
   display: block;
 }
 
@@ -524,7 +528,10 @@ a.writer-promise-card:hover {
 }
 
 .writer-journey__thumb {
-  width: 160px;
+  width: var(--img-w, 160px);
+  max-width: 100%;
+  height: var(--img-h, auto);
+  object-fit: var(--img-fit, contain);
   border: 2px solid var(--writer-lavender-deep);
   border-radius: 4px;
   background: #fff;
@@ -532,9 +539,8 @@ a.writer-promise-card:hover {
 }
 
 .writer-journey__thumb--logo {
-  height: auto;
-  max-height: 140px;
-  object-fit: contain;
+  height: var(--img-h, auto);
+  max-height: var(--img-h, 140px);
 }
 
 /* —— Blog detail —— */
@@ -786,4 +792,11 @@ a.writer-promise-card:hover {
     grid-template-columns: 1fr;
     gap: 10px;
   }
+}
+
+/* —— Photos added in admin —— */
+.writer-gallery {
+  --gallery-line: var(--writer-border);
+  --gallery-radius: 12px;
+  margin-top: 32px;
 }

@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   DEFAULT_ARTICLES,
   DEFAULT_EDUCATION,
+  DEFAULT_EXPERIENCE,
   DEFAULT_EXPLORATIONS,
+  DEFAULT_PHOTOS,
   DEFAULT_PROFILE,
   DEFAULT_PROJECTS,
   loadFromStorage,
@@ -17,7 +19,9 @@ import {
 } from "../lib/portfolioApi";
 import {
   normalizeArticle,
+  normalizeExperience,
   normalizeExploration,
+  normalizePhoto,
   normalizePortfolioData,
 } from "../lib/portfolioMappers";
 import { PortfolioDataContext } from "./PortfolioDataContext";
@@ -28,6 +32,8 @@ const STORAGE_KEYS = {
   profile: "esha_portfolio_profile_v1",
   education: "esha_portfolio_education_v1",
   explorations: "esha_portfolio_explorations_v1",
+  experience: "esha_portfolio_experience_v1",
+  photos: "esha_portfolio_photos_v1",
 };
 
 function loadLocalData() {
@@ -37,7 +43,19 @@ function loadLocalData() {
     profile: loadFromStorage(STORAGE_KEYS.profile, DEFAULT_PROFILE),
     education: loadFromStorage(STORAGE_KEYS.education, DEFAULT_EDUCATION),
     explorations: loadFromStorage(STORAGE_KEYS.explorations, DEFAULT_EXPLORATIONS),
+    experience: loadFromStorage(STORAGE_KEYS.experience, DEFAULT_EXPERIENCE),
+    photos: loadFromStorage(STORAGE_KEYS.photos, DEFAULT_PHOTOS),
   });
+}
+
+/** Moves the item with `id` one place up (-1) or down (+1) in a list. */
+function moveItem(list, id, direction) {
+  const from = list.findIndex((item) => item.id === id);
+  const to = from + direction;
+  if (from < 0 || to < 0 || to >= list.length) return list;
+  const next = [...list];
+  [next[from], next[to]] = [next[to], next[from]];
+  return next;
 }
 
 const mediaMigrations = new Map();
@@ -295,7 +313,15 @@ export function PortfolioDataProvider({ children }) {
     profile: { ...current.profile, ...fields },
   }));
 
-  const addEducation = (education) => commitData((current) => ({
+  /** Replaces one built-in page photo (see lib/pageImages.js); `null` restores the original. */
+  const updatePageImage = (key, value) => commitData((current) => {
+    const pageImages = { ...(current.profile.pageImages || {}) };
+    if (value) pageImages[key] = value;
+    else delete pageImages[key];
+    return { ...current, profile: { ...current.profile, pageImages } };
+  });
+
+  const addEducation =(education) => commitData((current) => ({
     ...current,
     education: [{ ...education, id: `edu_${Date.now()}` }, ...current.education],
   }));
@@ -310,12 +336,60 @@ export function PortfolioDataProvider({ children }) {
     education: current.education.filter((item) => item.id !== id),
   }));
 
+  const addExperience = (item) => commitData((current) => ({
+    ...current,
+    experience: [normalizeExperience({ ...item, id: `xp_${Date.now()}` }), ...current.experience],
+  }));
+
+  const updateExperience = (id, fields) => commitData((current) => ({
+    ...current,
+    experience: current.experience.map((item) =>
+      item.id === id ? normalizeExperience({ ...item, ...fields, id }) : item
+    ),
+  }));
+
+  const deleteExperience = (id) => commitData((current) => ({
+    ...current,
+    experience: current.experience.filter((item) => item.id !== id),
+  }));
+
+  const moveExperience = (id, direction) => commitData((current) => ({
+    ...current,
+    experience: moveItem(current.experience, id, direction),
+  }));
+
+  const addPhoto = (photo) => commitData((current) => ({
+    ...current,
+    photos: [...current.photos, normalizePhoto({ ...photo, id: `photo_${Date.now()}` })],
+  }));
+
+  const updatePhoto = (id, fields) => commitData((current) => ({
+    ...current,
+    photos: current.photos.map((item) => (item.id === id ? normalizePhoto({ ...item, ...fields, id }) : item)),
+  }));
+
+  const deletePhoto = (id) => commitData((current) => ({
+    ...current,
+    photos: current.photos.filter((item) => item.id !== id),
+  }));
+
+  const movePhoto = (id, direction) => commitData((current) => {
+    // Reorder within the photo's own page, leaving other pages' photos where they are.
+    const page = current.photos.find((p) => p.id === id)?.page;
+    const samePage = current.photos.filter((p) => p.page === page);
+    const reordered = moveItem(samePage, id, direction);
+    let i = 0;
+    return { ...current, photos: current.photos.map((p) => (p.page === page ? reordered[i++] : p)) };
+  });
+
   const resetAllData = () => commitData(() => normalizePortfolioData({
     projects: DEFAULT_PROJECTS,
     articles: DEFAULT_ARTICLES,
     profile: DEFAULT_PROFILE,
     education: DEFAULT_EDUCATION,
     explorations: DEFAULT_EXPLORATIONS,
+    experience: DEFAULT_EXPERIENCE,
+    photos: DEFAULT_PHOTOS,
   }));
 
   return (
@@ -339,9 +413,18 @@ export function PortfolioDataProvider({ children }) {
         updateExploration,
         deleteExploration,
         updateProfile,
+        updatePageImage,
         addEducation,
         updateEducation,
         deleteEducation,
+        addExperience,
+        updateExperience,
+        deleteExperience,
+        moveExperience,
+        addPhoto,
+        updatePhoto,
+        deletePhoto,
+        movePhoto,
         resetAllData,
       }}
     >

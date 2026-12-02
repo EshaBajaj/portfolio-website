@@ -2,14 +2,17 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { usePortfolioData } from "../../context/PortfolioDataContext";
 import { THREADS, sortNewestFirst, threadFor } from "../../lib/portfolioMappers";
-import explorerImage from "../../assets/images/explorer.webp";
+import { resolvePageImage } from "../../lib/pageImages";
 import ExplorerBoard from "./ExplorerBoard";
 import CaseStudyBoard from "./CaseStudyBoard";
+import PhotoGallery from "../../components/PhotoGallery";
 import "./Home.css";
 import { usePageMeta } from "../../lib/seo";
 
 export default function ExplorerHome() {
-  const { explorations } = usePortfolioData();
+  const { explorations, photos = [], profile } = usePortfolioData();
+  const heroImage = resolvePageImage(profile, "explorerHero");
+  const hasPhotos = photos.some((p) => p.page === "explorer");
   usePageMeta({
     title: "Product Case Studies",
     description: "Product thinking by Esha Bajaj: case studies on Gen AI, user research, product strategy and the systems behind them.",
@@ -37,7 +40,7 @@ export default function ExplorerHome() {
 
       <main className="explorer-product-map">
         <section className="explorer-hero-section">
-          <CaseStudyBoard photo={explorerImage} counts={counts} active={activeSkill} onSelect={setActiveSkill} />
+          <CaseStudyBoard photo={heroImage.src} photoAlt={heroImage.alt} photoStyle={heroImage.style} counts={counts} active={activeSkill} onSelect={setActiveSkill} />
           <div className="explorer-hero-text">
             <p className="explorer-hero-kicker">Technical Product Management</p>
             <p className="explorer-hero-subtitle">
@@ -70,6 +73,18 @@ export default function ExplorerHome() {
             <ExplorerBoard items={visibleItems} />
           )}
         </section>
+
+        {hasPhotos && (
+          <section className="explorer-content-section explorer-photos" id="photos">
+            <div className="explorer-case-heading">
+              <div>
+                <p className="explorer-hero-kicker">Behind the work</p>
+                <h2>From the field</h2>
+              </div>
+            </div>
+            <PhotoGallery page="explorer" />
+          </section>
+        )}
       </main>
     </div>
   );

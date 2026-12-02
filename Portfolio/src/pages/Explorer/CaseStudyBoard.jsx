@@ -34,7 +34,7 @@ function stringPath(a, b) {
  * Explorer header: "Product Thinking" stamp, red strings between pins, and a theme chit
  * on each pin that filters the case files. The illustration sits in front of everything.
  */
-export default function CaseStudyBoard({ photo, counts = {}, active = "All", onSelect }) {
+export default function CaseStudyBoard({ photo, photoAlt = "Esha Bajaj exploring product ideas", photoStyle, counts = {}, active = "All", onSelect }) {
   return (
     <div className="pt-hero">
       <svg className="pt-hero__strings" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
@@ -69,7 +69,7 @@ export default function CaseStudyBoard({ photo, counts = {}, active = "All", onS
         )
       )}
 
-      <img src={photo} alt="Esha Bajaj exploring product ideas" className="pt-hero__girl" />
+      <img src={photo} alt={photoAlt} style={photoStyle} className="pt-hero__girl" />
     </div>
   );
 }
