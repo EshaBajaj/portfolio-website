@@ -122,8 +122,14 @@ export default function RecruiterHome() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [status, setStatus] = useState(null);
 
-  const resumeUrl = profile.resumeUrl || DEFAULT_RESUME;
+  const resumeUrl = resolveMediaUrl(profile.resumeUrl || DEFAULT_RESUME);
   const email = profile.email || "eshabajaj1626@gmail.com";
+  // Links are edited in admin (Profile → Links & résumé).
+  const socialLinks = [
+    { label: "GitHub", url: profile.githubUrl ?? GITHUB_URL },
+    { label: "LinkedIn", url: profile.linkedinUrl },
+    ...(Array.isArray(profile.links) ? profile.links : []),
+  ].filter((link) => link.label && link.url);
   const update = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
   const handleSubmit = async (e) => {
@@ -219,9 +225,11 @@ export default function RecruiterHome() {
               <a className="rc-btn" href={`mailto:${email}`}>
                 Email me
               </a>
-              <a className="rc-link" href={GITHUB_URL} target="_blank" rel="noreferrer">
-                GitHub <span aria-hidden="true">↗</span>
-              </a>
+              {socialLinks.map((link) => (
+                <a key={link.label + link.url} className="rc-link" href={resolveMediaUrl(link.url)} target="_blank" rel="noreferrer me">
+                  {link.label} <span aria-hidden="true">↗</span>
+                </a>
+              ))}
             </div>
           </div>
 

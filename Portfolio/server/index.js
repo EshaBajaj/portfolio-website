@@ -31,6 +31,7 @@ const IMAGE_EXTENSIONS = new Map([
   ["image/webp", "webp"],
   ["image/gif", "gif"],
   ["image/avif", "avif"],
+  ["application/pdf", "pdf"], // résumé uploads
 ]);
 const allowedOrigins = new Set(
   (process.env.FRONTEND_ORIGIN || "http://localhost:5180")
@@ -167,7 +168,7 @@ async function readBytes(request, maxBytes) {
 function saveImage(bytes, contentType) {
   const extension = IMAGE_EXTENSIONS.get(contentType);
   if (!extension) {
-    throw Object.assign(new Error("Only JPEG, PNG, WebP, GIF, and AVIF images are supported."), {
+    throw Object.assign(new Error("Only JPEG, PNG, WebP, GIF, and AVIF images, or PDFs, are supported."), {
       status: 415,
     });
   }
@@ -176,6 +177,9 @@ function saveImage(bytes, contentType) {
   }
   if (bytes.length === 0) {
     throw Object.assign(new Error("Image is empty."), { status: 400 });
+  }
+  if (extension === "pdf" && bytes.subarray(0, 5).toString("latin1") !== "%PDF-") {
+    throw Object.assign(new Error("That file isn't a valid PDF."), { status: 415 });
   }
   const filename = `${randomUUID()}.${extension}`;
   writeFileSync(resolve(MEDIA_DIRECTORY, filename), bytes, { flag: "wx" });
@@ -240,7 +244,7 @@ const server = createServer(async (request, response) => {
 
     const path = new URL(request.url, `http://${request.headers.host}`).pathname;
 
-    const mediaMatch = path.match(/^\/media\/([a-f0-9-]+\.(?:jpg|png|webp|gif|avif))$/);
+    const mediaMatch = path.match(/^\/media\/([a-f0-9-]+\.(?:jpg|png|webp|gif|avif|pdf))$/);
     if (request.method === "GET" && mediaMatch) {
       const filename = basename(mediaMatch[1]);
       const filePath = resolve(MEDIA_DIRECTORY, filename);

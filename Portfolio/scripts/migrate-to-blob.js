@@ -18,7 +18,7 @@ if (!process.env.BLOB_READ_WRITE_TOKEN) {
 
 const DATABASE_PATH = resolve(process.env.DATABASE_PATH || "server/data/portfolio.sqlite");
 const MEDIA_DIRECTORY = resolve(process.env.MEDIA_PATH || "server/data/media");
-const TYPES = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", avif: "image/avif" };
+const TYPES = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", avif: "image/avif", pdf: "application/pdf" };
 
 const database = new DatabaseSync(DATABASE_PATH, { readOnly: true });
 const row = database.prepare("SELECT payload, initialized FROM portfolio_data WHERE id = 1").get();

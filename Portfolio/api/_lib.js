@@ -3,7 +3,7 @@
 // Vercel Blob store, so the live admin can save and the site shows changes immediately.
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import process from "node:process";
-import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
+import { BlobNotFoundError, BlobPreconditionFailedError, get, head, put } from "@vercel/blob";
 import {
   DEFAULT_ARTICLES,
   DEFAULT_EDUCATION,
@@ -20,6 +20,7 @@ export const IMAGE_EXTENSIONS = new Map([
   ["image/webp", "webp"],
   ["image/gif", "gif"],
   ["image/avif", "avif"],
+  ["application/pdf", "pdf"], // résumé uploads
 ]);
 
 const SESSION_COOKIE = "portfolio_admin_session";
@@ -35,12 +36,25 @@ export class HttpError extends Error {
 /** Blob operations, kept on one object so they can be swapped out in tests. */
 export const storage = {
   async readData() {
+    // The version comes from head(), not get(): get() reports the ETag of the (compressed)
+    // download, which comes back weak (W/"…") and never matches the ETag put() checks with
+    // ifMatch, so every save would be refused as a conflict. Reading the version first means
+    // a save racing in between leaves us with an older version, which fails safe (409, retry).
+    let meta;
+    try {
+      meta = await head(DATA_PATH);
+    } catch (error) {
+      if (error instanceof BlobNotFoundError) return null;
+      throw error;
+    }
     const result = await get(DATA_PATH, { access: "private", useCache: false });
     if (!result || result.statusCode !== 200) return null;
     const text = await new Response(result.stream).text();
-    return { data: JSON.parse(text), version: result.blob.etag };
+    return { data: JSON.parse(text), version: meta.etag };
   },
-  async writeData(data, expectedVersion) {
+  async writeData(data, version) {
+    // Pages loaded before the head() fix may still send a weak W/"…" ETag; compare the value.
+    const expectedVersion = version?.replace(/^W\//, "");
     try {
       const blob = await put(DATA_PATH, JSON.stringify(data), {
         access: "private",

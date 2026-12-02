@@ -150,6 +150,9 @@ export const DEFAULT_PROFILE = {
   roleTitle: "Software Engineer & Student",
   email: "eshabajaj1626@gmail.com",
   resumeUrl: "https://drive.google.com/file/d/1CFY7JI-fQ7FN015Gq3GoLCFSd-SQ0xf4/view?usp=sharing",
+  githubUrl: "https://github.com/eshabajaj",
+  linkedinUrl: "",
+  links: [],
   bio: "Building full-stack web applications, exploring low-level systems & memory tools, and specializing in AI/ML at IIT Patna while studying at the PW Institute of Innovation in Bangalore. Driven by ownership, clean code, and engineering depth.",
 };
 

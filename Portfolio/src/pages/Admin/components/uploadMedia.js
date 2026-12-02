@@ -8,7 +8,7 @@ const MAX_UPLOAD_BYTES = 3.5 * 1024 * 1024;
 const MAX_EDGE_PX = 2400;
 
 async function shrink(file) {
-  if (file.size <= MAX_UPLOAD_BYTES || file.type === "image/gif") return file;
+  if (file.size <= MAX_UPLOAD_BYTES || !file.type.startsWith("image/") || file.type === "image/gif") return file;
 
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_EDGE_PX / Math.max(bitmap.width, bitmap.height));
@@ -25,7 +25,10 @@ async function shrink(file) {
   throw new Error("This image is too large to upload even after resizing. Try a smaller one.");
 }
 
-/** Uploads an image to the portfolio API and returns its /media/... URL. */
+/** Uploads an image (or a PDF) to the portfolio API and returns its /media/... URL. */
 export async function uploadMedia(file) {
+  if (file.type === "application/pdf" && file.size > MAX_UPLOAD_BYTES) {
+    throw new Error("PDFs must be under 3.5 MB. Export a smaller version, or paste a Google Drive link instead.");
+  }
   return uploadPortfolioImage(await shrink(file));
 }

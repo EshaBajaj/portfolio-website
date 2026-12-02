@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SmileyAvatar from "./components/SmileyAvatar";
 import "./RoleSelect.css";
-import { usePageMeta } from "../../lib/seo";
+import { SITE_URL, usePageMeta } from "../../lib/seo";
+import { usePortfolioData } from "../../context/PortfolioDataContext";
 
 const PROFILES = [
   { name: "recruiter", title: "Recruiter", to: "/recruiter", start: "#42a5f5", end: "#1e88e5" },
@@ -11,9 +12,15 @@ const PROFILES = [
 ];
 
 export default function RoleSelect() {
+  const { profile = {} } = usePortfolioData();
+  const email = profile.email || "eshabajaj1626@gmail.com";
+  // Profiles that are also you (GitHub, LinkedIn, …) help Google connect them to this site.
+  const sameAs = [profile.githubUrl ?? "https://github.com/eshabajaj", profile.linkedinUrl, ...(profile.links || []).map((l) => l.url)]
+    .filter((url) => String(url || "").startsWith("https://"));
   usePageMeta({
     description: "Esha Bajaj is a software engineer and product builder studying AI/ML at IIT Patna and the PW Institute of Innovation. Explore her projects, product case studies and writing.",
     path: "/",
+    jsonLd: { "@type": "Person", "@id": `${SITE_URL}/#person`, name: "Esha Bajaj", url: `${SITE_URL}/`, sameAs },
   });
   const [hoveringPlus, setHoveringPlus] = useState(false);
   const navigate = useNavigate();
@@ -81,7 +88,7 @@ export default function RoleSelect() {
                 But you can drop me a message. <br />
                 Got something in mind?{" "}
                 <a
-                  href="mailto:eshabajaj1626@gmail.com"
+                  href={`mailto:${email}`}
                   className="stable-note-link"
                 >
                   Let&apos;s talk.

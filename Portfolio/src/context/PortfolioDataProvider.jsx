@@ -96,6 +96,10 @@ export function PortfolioDataProvider({ children }) {
   const dirtyRef = useRef(false);
   const saveQueue = useRef(Promise.resolve());
   const [saveError, setSaveError] = useState("");
+  // Saves in flight, and when the last one landed, for the admin's save indicator.
+  const pendingSaves = useRef(0);
+  const [saving, setSaving] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState(null);
   const [dataReady, setDataReady] = useState(false);
   const [needsInitialization, setNeedsInitialization] = useState(false);
 
@@ -148,6 +152,8 @@ export function PortfolioDataProvider({ children }) {
     dataRef.current = next;
     dirtyRef.current = true;
     setData(next);
+    pendingSaves.current += 1;
+    setSaving(true);
 
     saveQueue.current = saveQueue.current
       .catch(() => {})
@@ -176,11 +182,16 @@ export function PortfolioDataProvider({ children }) {
         if (dataRef.current === next) dirtyRef.current = false;
         setNeedsInitialization(false);
         setSaveError("");
+        setLastSavedAt(new Date());
         return true;
       })
       .catch((error) => {
         setSaveError(error.message);
         return false;
+      })
+      .finally(() => {
+        pendingSaves.current -= 1;
+        if (pendingSaves.current === 0) setSaving(false);
       });
     return saveQueue.current;
   }, []);
@@ -289,6 +300,11 @@ export function PortfolioDataProvider({ children }) {
     education: [{ ...education, id: `edu_${Date.now()}` }, ...current.education],
   }));
 
+  const updateEducation = (id, fields) => commitData((current) => ({
+    ...current,
+    education: current.education.map((item) => (item.id === id ? { ...item, ...fields, id } : item)),
+  }));
+
   const deleteEducation = (id) => commitData((current) => ({
     ...current,
     education: current.education.filter((item) => item.id !== id),
@@ -309,6 +325,8 @@ export function PortfolioDataProvider({ children }) {
         dataReady,
         needsInitialization,
         saveError,
+        saving,
+        lastSavedAt,
         initializeSharedData,
         retrySharedData,
         addProject,
@@ -322,6 +340,7 @@ export function PortfolioDataProvider({ children }) {
         deleteExploration,
         updateProfile,
         addEducation,
+        updateEducation,
         deleteEducation,
         resetAllData,
       }}

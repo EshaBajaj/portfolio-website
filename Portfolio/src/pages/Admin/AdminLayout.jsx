@@ -9,13 +9,35 @@ import ProfileTab from "./tabs/ProfileTab";
 import "./Admin.css";
 import { usePageMeta } from "../../lib/seo";
 
+/** Header pill: whether the last change reached the live site. */
+function SaveIndicator({ saving, error, lastSavedAt, onRetry }) {
+  if (saving) {
+    return <span className="admin-save-pill admin-save-pill--saving" role="status">Saving…</span>;
+  }
+  if (error) {
+    return (
+      <span className="admin-save-pill admin-save-pill--error" role="alert">
+        Not saved
+        <button type="button" onClick={onRetry}>Retry</button>
+      </span>
+    );
+  }
+  const time = lastSavedAt?.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return (
+    <span className="admin-save-pill admin-save-pill--ok" role="status">
+      {time ? `All changes saved · live · ${time}` : "Connected · live"}
+    </span>
+  );
+}
+
 export default function AdminLayout() {
   usePageMeta({ title: "Admin", path: "/admin", noindex: true });
   const [activeTab, setActiveTab] = useState("projects");
   const [authenticated, setAuthenticated] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const navigate = useNavigate();
-  const { dataReady, needsInitialization, initializeSharedData } = usePortfolioData();
+  const { dataReady, needsInitialization, initializeSharedData, saving, saveError, lastSavedAt, retrySharedData } =
+    usePortfolioData();
 
   useEffect(() => {
     if (!dataReady) return undefined;
@@ -62,14 +84,14 @@ export default function AdminLayout() {
       <header className="admin-header">
         <div className="admin-header-brand">
           <span className="admin-brand-title">Portfolio CMS Dashboard</span>
-          <span className="admin-brand-badge">Session Active</span>
+          <SaveIndicator saving={saving} error={saveError} lastSavedAt={lastSavedAt} onRetry={retrySharedData} />
         </div>
 
         <div className="admin-header-actions">
           <button
             type="button"
             className="admin-link-btn"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/recruiter")}
           >
             Recruiter View ↗
           </button>
